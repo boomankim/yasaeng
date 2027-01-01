@@ -151,7 +151,7 @@
   .tile2.pin{border-color:var(--bar);background:#12314f}
   .tile2 .tl{font-size:9px;letter-spacing:.1em;color:var(--muted);font-weight:700}
   .tile2 .tv{font-size:18px;font-weight:800;line-height:1.1}
-  .pcard{background:#13263B;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:8px}
+  .pcard{background:#13263B;border:2.5px solid var(--bar);border-radius:12px;overflow:hidden;margin-bottom:8px}
   .pcard.picked{opacity:.6}
   .ph{background:var(--bar);color:#fff;text-align:center;font-weight:700;font-size:13px;padding:5px;display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}
   .pbody{padding:6px 10px 8px}
@@ -276,7 +276,7 @@ function uiPin(){ sheet.innerHTML=`<h3>편집 모드</h3><p>관리자 또는 총
 /* ========== 라우터 ========== */
 let route='home';
 const parent={ 'sec:round':'home','sec:dues':'home','sec:rules':'home','vote':'sec:round','score':'sec:round','handi':'home','dues':'sec:dues','photos':'sec:dues','rules':'sec:rules','members':'sec:rules','security':'sec:rules' };
-const titles={ 'sec:round':'라운딩','sec:dues':'정모결산','sec:rules':'야생규정','vote':'참석 투표','handi':'핸디 관리','dues':'회비·지출 결산','photos':'사진첩','rules':'야생회 규정','members':'회원 관리','score':'조편성 · 스코어','security':'보안' };
+const titles={ 'sec:round':'라운딩','sec:dues':'정모결산','sec:rules':'야생규정','vote':'참석 투표','handi':'핸디 관리','dues':'회비·지출 결산','photos':'사진첩','rules':'야생회 규정','members':'회원 관리','score':'스코어','security':'보안' };
 function go(r){ if(r===route){render();return;} route=r; try{history.pushState({r:r},'');}catch(e){} render(); }
 document.getElementById('bkBtn').onclick=()=>{ if(route==='home')return; try{history.back();}catch(e){go(parent[route]||'home');} };
 window.addEventListener('popstate',e=>{ route=(e&&e.state&&e.state.r)||'home'; render(); });
@@ -341,7 +341,7 @@ function sStat(m){ const PAR=sPAR(),IDX=sIDX(); let thru=0,ntp=0,pts=0; const sc
 function myGroup(){ return (S.vote&&S.vote.me)?sMemberOf(S.vote.me):null; }
 function canScoreG(g){ return canEdit() || (S.vote && S.vote.me && S.round.scorer[g]===S.vote.me); }
 
-let scoreTab='entry', scoreHole=0, scoreGroup=1;
+let scoreTab='entry', scoreHole=0, scoreGroup=1, scDetailId=null;
 function modScore(){
   if(!S.round)S.round=defaultRound();
   const ed=canEdit();
@@ -349,7 +349,7 @@ function modScore(){
   if(scoreTab==='setup'&&!ed)scoreTab='entry';
   const tabBar=`<div class="sctabs">${tabs.map(t=>`<button class="${scoreTab===t[0]?'on':''}" data-sct="${t[0]}">${t[1]}</button>`).join('')}</div>`;
   stage.innerHTML=`<div class="scroll">${tabBar}<div id="scbody"></div></div>`;
-  stage.querySelectorAll('[data-sct]').forEach(el=>el.onclick=()=>{scoreTab=el.dataset.sct;modScore();});
+  stage.querySelectorAll('[data-sct]').forEach(el=>el.onclick=()=>{scoreTab=el.dataset.sct;scDetailId=null;modScore();});
   if(scoreTab==='course') scCourse();
   else if(scoreTab==='setup') scSetup();
   else if(scoreTab==='board') scBoard();
@@ -413,10 +413,12 @@ function scEntry(){
   const tiles=`<div class="tiles"><div class="tile2"><div class="tl">홀</div><div class="tv">${scoreHole+1}</div></div><div class="tile2"><div class="tl">PAR</div><div class="tv">${PAR[scoreHole]}</div></div><div class="tile2 pin"><div class="tl">인덱스</div><div class="tv">${IDX[scoreHole]}</div></div></div>`;
   let nbest=null; if(scoreHole===R.nearHole){ (R.groups[g]||[]).forEach(id=>{const v=R.nearCm[id];if(v!=null&&v!==''&&(nbest==null||+v<+R.nearCm[nbest]))nbest=id;}); }
   let cards='';
-  (R.groups[g]||[]).forEach(id=>{ const m=sGetP(id); if(!m)return; const c=sHoleCalc(m,scoreHole);
-    let sub; if(c.net==null)sub='&nbsp;'; else if(c.net==='P')sub='픽업'; else if(R.mode==='stableford')sub=Math.max(0,(PAR[scoreHole]-c.net)+2)+' 포인트'; else sub='네트 '+toPar(c.net-PAR[scoreHole]);
+  const sfM=R.mode==='stableford';
+  (R.groups[g]||[]).forEach(id=>{ const m=sGetP(id); if(!m)return; const c=sHoleCalc(m,scoreHole); const isSc=R.scorer[g]===id;
+    let sub; if(c.net==null)sub='&nbsp;'; else if(c.net==='P')sub='픽업'; else if(sfM)sub=Math.max(0,(PAR[scoreHole]-c.net)+2)+' 포인트'; else sub='네트 '+toPar(c.net-PAR[scoreHole]);
     const netCls=(c.net!=null&&c.net!=='P')?(c.net-PAR[scoreHole]<0?'pos':(c.net-PAR[scoreHole]>0?'neg':'')):''; const dis=canScore?'':'disabled';
-    cards+=`<div class="pcard${c.g==='P'?' picked':''}"><div class="ph">${esc(m.n)} (핸디 ${Math.round(m.hcp)})${scoreHole===R.nearHole?`${id===nbest?'<span style="color:#F2C14E;font-size:15px">⭐</span>':''}<input type="number" inputmode="numeric" data-near="${id}" value="${R.nearCm[id]!=null?R.nearCm[id]:''}" placeholder="니어cm" ${dis} style="width:92px;text-align:center;border-radius:7px;border:2px solid ${id===nbest?'#F2C14E':'rgba(255,255,255,.5)'};background:rgba(255,255,255,.92);color:#13263B;font-family:ui-monospace;font-size:13px;font-weight:700;padding:5px">`:''}</div>
+    const lastLabel=sfM?'점수':'네트'; let lastVal,lastCls=''; if(sfM){lastVal=(c.net==null?'·':(c.net==='P'?0:Math.max(0,(PAR[scoreHole]-c.net)+2)));}else{lastVal=(c.net==null?'·':c.net);lastCls=netCls;}
+    cards+=`<div class="pcard${c.g==='P'?' picked':''}"><div class="ph">${isSc?'⭐ ':''}${esc(m.n)} (핸디 ${Math.round(m.hcp)})${scoreHole===R.nearHole?`${id===nbest?'<span style="color:#F2C14E;font-size:15px">⭐</span>':''}<input type="number" inputmode="numeric" data-near="${id}" value="${R.nearCm[id]!=null?R.nearCm[id]:''}" placeholder="니어cm" ${dis} style="width:92px;text-align:center;border-radius:7px;border:2px solid ${id===nbest?'#F2C14E':'rgba(255,255,255,.5)'};background:rgba(255,255,255,.92);color:#13263B;font-family:ui-monospace;font-size:13px;font-weight:700;padding:5px">`:''}</div>
       <div class="pbody"><div class="stepline">
         <button class="stepbtn" data-sa="dec" data-id="${id}" ${dis}>−</button>
         <div class="bignum"><div class="g ${c.g==null?'empty':''}">${c.g==null?'—':c.g}</div><div class="pts">${sub}</div></div>
@@ -425,11 +427,12 @@ function scEntry(){
           <div class="mbox par"><div class="ml">PAR</div><div class="mv" data-sa="par" data-id="${id}">${PAR[scoreHole]}</div></div>
           <div class="mbox"><div class="ml">받는타수</div><div class="mv">${c.s}</div></div>
           <div class="mbox pick ${c.g==='P'?'on':''}"><div class="ml">픽업</div><div class="mv" data-sa="pick" data-id="${id}">P</div></div>
-          <div class="mbox"><div class="ml">네트</div><div class="mv ${netCls}">${c.net==null?'·':c.net}</div></div>
+          <div class="mbox"><div class="ml">${lastLabel}</div><div class="mv ${lastCls}">${lastVal}</div></div>
         </div></div></div>`;
   });
   const holebar=`<div class="holebar"><button data-hn="-1">◀</button><div class="mid">홀 ${scoreHole+1} <small>/ 18</small></div><button data-hn="1">▶</button></div>`;
-  box.innerHTML=`${gsel}${tiles}${cards||'<div class="note">이 조에 배정된 인원이 없습니다.</div>'}${holebar}<div class="note" style="text-align:center">← 좌우로 밀어 홀 이동 →${canScore?'':' · 보기 전용(입력 불가)'}</div>`;
+  const modeBadge=`<div style="display:flex;justify-content:flex-end;margin:-2px 0 6px"><span style="background:rgba(242,193,78,.15);border:1px solid var(--gold);color:var(--gold);font-size:10px;font-weight:800;border-radius:13px;padding:3px 9px">게임: ${sfM?'스테이블포드':'스트로크'}</span></div>`;
+  box.innerHTML=`${gsel}${modeBadge}${tiles}${cards||'<div class="note">이 조에 배정된 인원이 없습니다.</div>'}${holebar}<div class="note" style="text-align:center">← 좌우로 밀어 홀 이동 →${canScore?'':' · 보기 전용(입력 불가)'}</div>`;
   box.querySelectorAll('[data-eg]').forEach(el=>el.onclick=()=>{scoreGroup=+el.dataset.eg;scEntry();});
   box.querySelectorAll('[data-hn]').forEach(el=>el.onclick=()=>{scoreHole=(scoreHole+ +el.dataset.hn+18)%18;scEntry();});
   if(canScore){
@@ -446,17 +449,38 @@ function scEntry(){
 function scBoard(){
   const box=document.getElementById('scbody'); const R=S.round; const sf=R.mode==='stableford';
   if(!R.published){ box.innerHTML='<div class="gate2">조편성 공개 전 — 총무가 공개하면 순위가 열립니다.</div>'; return; }
+  if(scDetailId){ const dm=sGetP(scDetailId); if(dm){ scMemberCard(box,dm,sf); return; } scDetailId=null; }
   const my=myGroup();
   const rows=sActive().filter(m=>sMemberOf(m.id)).map(m=>({m,g:sMemberOf(m.id),...sStat(m)})).sort((a,b)=> sf?(b.pts-a.pts):(a.ntp-b.ntp));
   const _lw=R.longWinner&&sGetP(R.longWinner)?sGetP(R.longWinner).n:'';
-  let h=`<div class="card"><div class="h"><span>실시간 순위 · ${sf?'스테이블포드':'네트'}${_lw?' · 롱기 '+esc(_lw):''}</span></div>
+  let h=`<div class="card"><div class="h"><span>실시간 순위 · ${sf?'스테이블포드':'네트'}${_lw?' · 롱기 '+esc(_lw):''}</span><span style="color:var(--muted);font-weight:400;font-size:10px">이름 탭 → 홀별</span></div>
     <table class="bt"><thead><tr><th></th><th>이름</th><th>조</th><th style="text-align:center">홀</th><th style="text-align:right">${sf?'점수':'네트'}</th></tr></thead><tbody>`;
   rows.forEach((r,i)=>{ const sc=r.thru?(sf?r.pts+'점':toPar(r.ntp)):'—'; const cls=sf?'':(r.ntp<0?'pos':(r.ntp>0?'neg':''));
-    h+=`<tr class="${i===0?'top1':''}${r.g===my?' me':''}"><td class="rk">${i+1}</td><td>${esc(r.m.n)}</td><td class="gp">${r.g}조</td><td class="th2">${r.thru||'—'}</td><td class="sc2 ${cls}">${sc}</td></tr>`; });
+    h+=`<tr class="${i===0?'top1':''}${r.g===my?' me':''}" data-mv="${r.m.id}" style="cursor:pointer"><td class="rk">${i+1}</td><td style="color:var(--bar2);text-decoration:underline">${esc(r.m.n)}</td><td class="gp">${r.g}조</td><td class="th2">${r.thru||'—'}</td><td class="sc2 ${cls}">${sc}</td></tr>`; });
   h+=`</tbody></table></div>`;
   if(R.nearHole!=null){ const recs=sActive().filter(m=>R.nearCm[m.id]!=null&&R.nearCm[m.id]!=='').map(m=>({m,v:+R.nearCm[m.id]})).sort((a,b)=>a.v-b.v);
     h+=`<div class="card"><div class="h"><span>실시간 니어 (H${R.nearHole+1})</span></div>${recs.length?recs.map((r,i)=>`<div class="rowln"><span class="mid">${i===0?'<span style="color:#F2C14E">⭐</span> ':(i+1)+'. '}${esc(r.m.n)}</span><b style="font-family:ui-monospace">${r.v}cm</b></div>`).join(''):'<div class="note">아직 니어 기록 없음</div>'}</div>`; }
   box.innerHTML=h;
+  box.querySelectorAll('[data-mv]').forEach(el=>el.onclick=()=>{ scDetailId=el.dataset.mv; scBoard(); });
+}
+function scMemberCard(box,m,sf){
+  const R=S.round,PAR=sPAR(),IDX=sIDX(),sc=sScore(m.id),hc=Math.round(m.hcp),st=sStat(m);
+  const out={g:0,v:0}, inn={g:0,v:0}; let totG=0;
+  const rowH=h=>{ const half=h<9?out:inn; const g=sc[h]; let gTxt='–',vTxt='–',vCls='';
+    if(g!=null){ if(g==='P'){ gTxt='P'; vTxt=sf?'0':'P'; } else { const s=recvG(hc,IDX[h]); const net=g-s; gTxt=g; totG+=g; half.g+=g;
+      if(sf){ const p=Math.max(0,(PAR[h]-net)+2); half.v+=p; vTxt=String(p); } else { const d=net-PAR[h]; half.v+=net; vTxt=toPar(d); vCls=d<0?'pos':(d>0?'neg':''); } } }
+    return `<tr><td style="color:var(--muted)">${h+1}</td><td style="color:var(--muted)">${PAR[h]}</td><td style="font-weight:700">${gTxt}</td><td class="${vCls}" style="text-align:right;font-family:monospace;font-weight:700">${vTxt}</td></tr>`; };
+  const subR=(lbl,hf)=>`<tr style="background:rgba(62,134,201,.14)"><td style="font-weight:800;color:var(--bar2)">${lbl}</td><td></td><td style="font-weight:800">${hf.g||'–'}</td><td style="text-align:right;font-weight:800;font-family:monospace">${sf?hf.v+'점':(hf.v||'–')}</td></tr>`;
+  let body=''; for(let h=0;h<9;h++)body+=rowH(h); body+=subR('전반 OUT',out);
+  for(let h=9;h<18;h++)body+=rowH(h); body+=subR('후반 IN',inn);
+  const tot=sf?(st.pts+'점'):(out.v+inn.v||'–');
+  body+=`<tr style="background:rgba(242,193,78,.12)"><td style="font-weight:800;color:var(--gold)">합계</td><td></td><td style="font-weight:800;color:var(--gold)">${totG||'–'}</td><td style="text-align:right;font-weight:800;color:var(--gold);font-family:monospace">${tot}</td></tr>`;
+  const summ = sf ? `총 <b style="color:var(--gold)">${st.pts}점</b>` : `핸디 대비 <b style="color:${st.ntp<0?'var(--pos)':(st.ntp>0?'var(--neg)':'#fff')}">${st.thru?toPar(st.ntp):'–'}</b>`;
+  box.innerHTML=`<button class="act" id="mvBack" style="margin-bottom:10px">‹ 순위로</button>
+    <div class="card"><div class="h"><span>${esc(m.n)} · 핸디 ${hc}</span><span style="color:var(--muted);font-weight:400;font-size:11px">${st.thru}/18홀</span></div>
+    <table class="bt"><thead><tr><th>홀</th><th>PAR</th><th>그로스</th><th style="text-align:right">${sf?'점수':'네트'}</th></tr></thead><tbody>${body}</tbody></table>
+    <div class="note" style="text-align:center;margin-top:10px;font-size:13px">그로스 총 <b style="color:#fff">${totG||'–'}</b> · ${summ}</div></div>`;
+  const b=box.querySelector('#mvBack'); if(b)b.onclick=()=>{ scDetailId=null; scBoard(); };
 }
 function secDues(){ menu([
   {k:'dues',ic:'💰',t:'회비·지출 결산',s:'회차별 결산 · 상조 미수금 · 시상'},
