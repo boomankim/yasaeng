@@ -315,7 +315,7 @@ function homeHTML(){
       <div class="in">${evt.canceled?'<b style="color:#E8A33D">⚠ 정모 취소·이월</b> · ':''}<b>${mLabel}</b> ${nm.src==='auto'?'(셋째주·예정)':'(공지 확정)'}<br><b>회장</b> ${esc(S.officers.pres)} · <b>총무</b> ${esc(S.officers.mgr)} · <b>운영위원</b> ${esc(S.officers.dir)} · <b>회원</b> ${S.members.filter(m=>m.active).length}명</div></div>
     ${canEdit()?`<div style="display:flex;justify-content:flex-end;margin:-2px 0 8px"><button id="cancelToggle" style="background:${evt.canceled?'rgba(226,75,74,.16)':'rgba(255,255,255,.1)'};border:1px solid ${evt.canceled?'#E24B4A':'rgba(255,255,255,.25)'};color:${evt.canceled?'#ff9b9a':'#cdd9e6'};font-family:inherit;font-weight:700;font-size:11px;border-radius:8px;padding:6px 11px;cursor:pointer">${evt.canceled?'정모 취소 해제':'정모 취소·이월'}</button></div>`:''}
     <div class="grid">${cats.map(x=>`<div class="tile" data-go="${x.k}"><div class="ic" style="background:${x.c}22;color:${x.c}">${x.ic}</div><div class="tt">${x.t}</div><div class="subs">${x.subs.map(s=>`<span>${s}</span>`).join('')}</div></div>`).join('')}</div>
-    <div class="hfoot"><b style="color:#F2C14E">야생회 v2.3</b> · 2027-01-01<br>실시간 공유(Firebase) · 주소를 아는 회원 누구나 함께</div></div>`;
+    <div class="hfoot"><b style="color:#F2C14E">야생회 v2.5</b> · 2027-01-01<br>실시간 공유(Firebase) · 주소를 아는 회원 누구나 함께</div></div>`;
 }
 function bindHome(){ stage.querySelectorAll('[data-go]').forEach(t=>t.onclick=()=>go(t.dataset.go)); const hl=stage.querySelector('#homeLock'); if(hl)hl.onclick=()=>{ if(mode==='view')uiPinChong(); else {mode='view';render();} }; const ct=stage.querySelector('#cancelToggle'); if(ct)ct.onclick=()=>{ if(!S.vote.ev)S.vote.ev={}; S.vote.ev.canceled=!S.vote.ev.canceled; save(); render(); }; }
 
@@ -598,10 +598,10 @@ function modMembers(){
     <div class="note" style="text-align:center">이 명단이 핸디·회비·투표의 기준입니다. 탈퇴는 비활성(기록 보존).</div></div>`;
   const al=stage.querySelector('#al'); act.forEach(m=>{ const b1=m.id===S.roles.c1?'<span class="badge c1">총무1</span>':'',b2=m.id===S.roles.c2?'<span class="badge c2">총무2</span>':'';
     const d=document.createElement('div');d.className='rowln';
-    d.innerHTML=`<div class="mid"><div class="nmln"><span class="mname" data-prof="${m.id}">${esc(m.n)}</span><span class="mno">${pad(m.no)}</span><span class="phone">${m.phone?esc(m.phone):'전화 미입력'}</span>${b1}${b2}</div>${m.relief?'':'<div class="sub">상조비 미납</div>'}</div><span class="hb">${m.hcp.toFixed(1)}</span>${canEdit()?`<button class="act danger" data-ret="${m.id}">탈퇴</button>`:''}`;
+    d.innerHTML=`<div class="mid"><div class="nmln"><span class="mname" data-prof="${m.id}">${esc(m.n)}</span>${m.clubNo?`<span class="mno">${esc(m.clubNo)}</span>`:''}<span class="phone">${m.phone?esc(m.phone):'전화 미입력'}</span>${b1}${b2}</div>${m.relief?'':'<div class="sub">상조비 미납</div>'}</div><span class="hb">${m.hcp.toFixed(1)}</span>${canEdit()?`<button class="act danger" data-ret="${m.id}">탈퇴</button>`:''}`;
     al.appendChild(d); });
   if(left.length){ const ll=stage.querySelector('#ll'); left.forEach(m=>{ const d=document.createElement('div');d.className='rowln';
-    d.innerHTML=`<div class="mid"><div class="nmln"><span class="mname" data-prof="${m.id}" style="color:var(--muted);text-decoration:line-through">${esc(m.n)}</span><span class="mno">${pad(m.no)}</span></div><div class="sub">탈퇴 ${m.left}</div></div>${canEdit()?`<button class="act ok" data-res="${m.id}">복귀</button>`:''}`;
+    d.innerHTML=`<div class="mid"><div class="nmln"><span class="mname" data-prof="${m.id}" style="color:var(--muted);text-decoration:line-through">${esc(m.n)}</span>${m.clubNo?`<span class="mno">${esc(m.clubNo)}</span>`:''}</div><div class="sub">탈퇴 ${m.left}</div></div>${canEdit()?`<button class="act ok" data-res="${m.id}">복귀</button>`:''}`;
     ll.appendChild(d); }); }
   if(isAdmin()){ stage.querySelector('#c1').onchange=e=>{S.roles.c1=e.target.value;if(S.roles.c1&&S.roles.c1===S.roles.c2)S.roles.c2='';save();render();};
     stage.querySelector('#c2').onchange=e=>{S.roles.c2=e.target.value;if(S.roles.c2&&S.roles.c2===S.roles.c1)S.roles.c1='';save();render();}; }
@@ -614,7 +614,6 @@ function modMembers(){
 function openProfile(id){ const m=byId(id),ed=canEdit(),dis=ed?'':'disabled';
   sheet.innerHTML=`<h3>${esc(m.n)} 개인정보</h3>
     <label class="lbl">이름</label><input class="in" id="p_n" value="${esc(m.n)}" ${dis}>
-    <label class="lbl">멤버 넘버</label><input class="in" id="p_no" type="number" value="${m.no||''}" ${dis}>
     <label class="lbl">가입일</label><input class="in" id="p_j" type="date" value="${esc(m.join)}" ${dis}>
     <label class="lbl">생년월일</label><input class="in" id="p_b" type="date" value="${esc(m.birth)}" ${dis}>
     <label class="lbl">전화번호</label><input class="in" id="p_ph" type="tel" value="${esc(m.phone)}" ${dis}>
@@ -625,7 +624,7 @@ function openProfile(id){ const m=byId(id),ed=canEdit(),dis=ed?'':'disabled';
     <label class="lbl">핸디</label><input class="in" id="p_h" type="number" step="0.1" value="${m.hcp}" ${dis}>
     <div class="btns">${ed?'<button class="cc">닫기</button><button class="gg">저장</button>':'<button class="gg">닫기</button>'}</div>`;
   const g=id=>sheet.querySelector('#'+id).value.trim();
-  if(ed){ sheet.querySelector('.cc').onclick=closeModal; sheet.querySelector('.gg').onclick=()=>{ m.n=g('p_n')||m.n;m.no=+g('p_no')||m.no;m.join=g('p_j');m.birth=g('p_b');m.phone=g('p_ph');m.email=g('p_em');m.club=g('p_cl');m.clubNo=g('p_cn');m.linkNo=g('p_ln');m.hcp=parseFloat(g('p_h'))||m.hcp;save();closeModal();render(); }; }
+  if(ed){ sheet.querySelector('.cc').onclick=closeModal; sheet.querySelector('.gg').onclick=()=>{ m.n=g('p_n')||m.n;m.join=g('p_j');m.birth=g('p_b');m.phone=g('p_ph');m.email=g('p_em');m.club=g('p_cl');m.clubNo=g('p_cn');m.linkNo=g('p_ln');m.hcp=parseFloat(g('p_h'))||m.hcp;save();closeModal();render(); }; }
   else sheet.querySelector('.gg').onclick=closeModal;
   modal.classList.add('on');
 }
