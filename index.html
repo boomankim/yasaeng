@@ -314,7 +314,7 @@ function homeHTML(){
       <div class="in">${evt.canceled?'<b style="color:#E8A33D">⚠ 정모 취소·이월</b> · ':''}<b>${mLabel}</b> ${nm.src==='auto'?'(셋째주·예정)':'(공지 확정)'}<br><b>회장</b> ${esc(S.officers.pres)} · <b>총무</b> ${esc(S.officers.mgr)} · <b>운영위원</b> ${esc(S.officers.dir)} · <b>회원</b> ${S.members.filter(m=>m.active).length}명</div></div>
     ${canEdit()?`<div style="display:flex;justify-content:flex-end;margin:-2px 0 8px"><button id="cancelToggle" style="background:${evt.canceled?'rgba(226,75,74,.16)':'rgba(255,255,255,.1)'};border:1px solid ${evt.canceled?'#E24B4A':'rgba(255,255,255,.25)'};color:${evt.canceled?'#ff9b9a':'#cdd9e6'};font-family:inherit;font-weight:700;font-size:11px;border-radius:8px;padding:6px 11px;cursor:pointer">${evt.canceled?'정모 취소 해제':'정모 취소·이월'}</button></div>`:''}
     <div class="grid">${cats.map(x=>`<div class="tile" data-go="${x.k}"><div class="ic" style="background:${x.c}22;color:${x.c}">${x.ic}</div><div class="tt">${x.t}</div><div class="subs">${x.subs.map(s=>`<span>${s}</span>`).join('')}</div></div>`).join('')}</div>
-    <div class="hfoot"><b style="color:#F2C14E">야생회 v1.1</b> · 2027-01-01<br>실시간 공유(Firebase) · 주소를 아는 회원 누구나 함께</div></div>`;
+    <div class="hfoot"><b style="color:#F2C14E">야생회 v1.2</b> · 2027-01-01<br>실시간 공유(Firebase) · 주소를 아는 회원 누구나 함께</div></div>`;
 }
 function bindHome(){ stage.querySelectorAll('[data-go]').forEach(t=>t.onclick=()=>go(t.dataset.go)); const hl=stage.querySelector('#homeLock'); if(hl)hl.onclick=()=>{ if(mode==='view')uiPinChong(); else {mode='view';render();} }; const ct=stage.querySelector('#cancelToggle'); if(ct)ct.onclick=()=>{ if(!S.vote.ev)S.vote.ev={}; S.vote.ev.canceled=!S.vote.ev.canceled; save(); render(); }; }
 
