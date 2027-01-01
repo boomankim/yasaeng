@@ -315,7 +315,7 @@ function homeHTML(){
       <div class="in">${evt.canceled?'<b style="color:#E8A33D">⚠ 정모 취소·이월</b> · ':''}<b>${mLabel}</b> ${nm.src==='auto'?'(셋째주·예정)':'(공지 확정)'}<br><b>회장</b> ${esc(S.officers.pres)} · <b>총무</b> ${esc(S.officers.mgr)} · <b>운영위원</b> ${esc(S.officers.dir)} · <b>회원</b> ${S.members.filter(m=>m.active).length}명</div></div>
     ${canEdit()?`<div style="display:flex;justify-content:flex-end;margin:-2px 0 8px"><button id="cancelToggle" style="background:${evt.canceled?'rgba(226,75,74,.16)':'rgba(255,255,255,.1)'};border:1px solid ${evt.canceled?'#E24B4A':'rgba(255,255,255,.25)'};color:${evt.canceled?'#ff9b9a':'#cdd9e6'};font-family:inherit;font-weight:700;font-size:11px;border-radius:8px;padding:6px 11px;cursor:pointer">${evt.canceled?'정모 취소 해제':'정모 취소·이월'}</button></div>`:''}
     <div class="grid">${cats.map(x=>`<div class="tile" data-go="${x.k}"><div class="ic" style="background:${x.c}22;color:${x.c}">${x.ic}</div><div class="tt">${x.t}</div><div class="subs">${x.subs.map(s=>`<span>${s}</span>`).join('')}</div></div>`).join('')}</div>
-    <div class="hfoot"><b style="color:#F2C14E">야생회 v1.9</b> · 2027-01-01<br>실시간 공유(Firebase) · 주소를 아는 회원 누구나 함께</div></div>`;
+    <div class="hfoot"><b style="color:#F2C14E">야생회 v2.2</b> · 2027-01-01<br>실시간 공유(Firebase) · 주소를 아는 회원 누구나 함께</div></div>`;
 }
 function bindHome(){ stage.querySelectorAll('[data-go]').forEach(t=>t.onclick=()=>go(t.dataset.go)); const hl=stage.querySelector('#homeLock'); if(hl)hl.onclick=()=>{ if(mode==='view')uiPinChong(); else {mode='view';render();} }; const ct=stage.querySelector('#cancelToggle'); if(ct)ct.onclick=()=>{ if(!S.vote.ev)S.vote.ev={}; S.vote.ev.canceled=!S.vote.ev.canceled; save(); render(); }; }
 
@@ -554,7 +554,12 @@ function modSecurity(){
       <button class="btnp" id="bkExport">⬇ 백업 파일 내보내기 (공유)</button>
       <input type="file" id="bkFile" accept="application/json,.json" style="display:none">
       <button class="act" id="bkImport" style="width:100%;margin-top:10px;padding:11px">⬆ 백업 파일로 복원 (덮어쓰기)</button>
-      <div class="note" style="margin-top:8px;color:var(--neg)">※ 복원은 현재 데이터를 전부 덮어씁니다. 신중히 사용하세요.</div></div></div>`;
+      <div class="note" style="margin-top:8px;color:var(--neg)">※ 복원은 현재 데이터를 전부 덮어씁니다. 신중히 사용하세요.</div></div>
+    <div class="card"><div class="h"><span>연습 데이터 초기화</span></div>
+      <div class="note" style="line-height:1.6;margin-bottom:10px">항목별로 <b style="color:var(--gold)">따로따로</b> 비울 수 있습니다. 회원 명단·핸디 숫자·정모결산·규정·임원·PIN은 그대로 유지됩니다.</div>
+      <button class="act" id="rsVote" style="width:100%;padding:11px;color:var(--gold);border-color:rgba(242,193,78,.5)">🧹 참석투표 초기화</button>
+      <button class="act" id="rsScore" style="width:100%;margin-top:8px;padding:11px;color:var(--gold);border-color:rgba(242,193,78,.5)">🧹 조편성 · 스코어 초기화</button>
+      <div class="note" style="margin-top:8px">※ 조편성·스코어 초기화 시 핸디 '성적'칸도 같이 비워집니다. 테스트 중 핸디 관리 [반영]은 누르지 마세요(실제 핸디가 바뀜).</div></div></div>`;
   stage.querySelector('#s1').onchange=e=>{S.roles.c1=e.target.value;if(S.roles.c1&&S.roles.c1===S.roles.c2)S.roles.c2='';save();modSecurity();};
   stage.querySelector('#s2').onchange=e=>{S.roles.c2=e.target.value;if(S.roles.c2&&S.roles.c2===S.roles.c1)S.roles.c1='';save();modSecurity();};
   stage.querySelector('#ofP').onchange=e=>{S.officers.pres=e.target.value;save();};
@@ -569,6 +574,8 @@ function modSecurity(){
     bkDL(blob,fname); };
   stage.querySelector('#bkImport').onclick=()=>stage.querySelector('#bkFile').click();
   stage.querySelector('#bkFile').onchange=e=>{ const f=e.target.files[0]; if(!f)return; const rd=new FileReader(); rd.onload=()=>{ let d; try{ d=JSON.parse(rd.result); }catch(_){ uiConfirm('백업 파일을 읽을 수 없습니다 (형식 오류).',()=>{}); return; } if(!d||!Array.isArray(d.meetings)||!Array.isArray(d.members)){ uiConfirm('올바른 야생회 백업 파일이 아닙니다.',()=>{}); return; } uiConfirm('현재 데이터를 이 백업으로 덮어씁니다. 진행할까요?',()=>{ S=d; migrate(); save(); render(); setTimeout(()=>uiConfirm('복원되었습니다.',()=>{}),100); }); }; rd.readAsText(f); e.target.value=''; };
+  stage.querySelector('#rsVote').onclick=()=>uiConfirm('참석투표를 초기화할까요?<br>(투표 · 게스트 · 정모 정보 삭제)',()=>{ S.vote={ev:{canceled:false},pick:{},guests:[],me:null}; save(); render(); setTimeout(()=>uiConfirm('참석투표가 초기화되었습니다.',()=>{}),100); });
+  stage.querySelector('#rsScore').onclick=()=>uiConfirm('조편성 · 스코어를 초기화할까요?<br>(조편성 · 점수 · 핸디 성적칸 삭제)',()=>{ const course=S.round&&S.round.course?S.round.course:defaultRound().course; S.round=defaultRound(); S.round.course=course; S.round.handiFed={}; if(S.handi){S.handi.score={};S.handi.ov={};} save(); render(); setTimeout(()=>uiConfirm('조편성·스코어가 초기화되었습니다.',()=>{}),100); });
 }
 
 /* ========== 회원 관리 ========== */
@@ -680,7 +687,8 @@ function modDues(){
   stage.innerHTML=`<div class="scroll">
     <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:8px">${S.meetings.map((m,i)=>`<button class="chip ${i===S.curMeet?'on':''}" data-mt="${i}">제${m.round}회 · ${m.date.slice(5)}</button>`).join('')}${canEdit()?'<button class="chip" id="addMt" style="border-style:dashed;color:var(--bar2)">＋ 다음</button>':''}</div>
     ${(canEdit()&&!CE)?'<div class="note" style="background:rgba(242,193,78,.1);border:1px solid var(--gold);color:var(--gold);border-radius:8px;padding:8px 10px;margin-bottom:8px;line-height:1.5">🔒 지난 회차는 편집 잠금입니다. 최신·전월 회차만 수정할 수 있어요. (전체 수정은 관리자)</div>':''}
-    <div class="card"><div class="h"><span>제${mt.round}회 정기모임</span></div>
+    <div class="card"><div class="h"><span>제${mt.round}회 정기모임</span>${(CE&&S.meetings.length>1)?'<button class="act danger" id="mtDel" style="font-size:11px">이 회차 삭제</button>':''}</div>
+      <div class="rowln"><span style="width:48px;flex:0 0 auto;color:var(--muted);font-size:13px">회차</span><input class="innum" id="mtRound" type="number" value="${mt.round}" style="width:90px" ${CE?'':'disabled'}><span style="color:var(--muted);font-size:13px;margin-left:4px">회</span></div>
       <div class="rowln"><span style="width:48px;flex:0 0 auto;color:var(--muted);font-size:13px">날짜</span><input class="in" id="mtDate" type="date" value="${mt.date}" style="flex:1;min-width:0;width:auto" ${CE?'':'disabled'}>${CE&&S.vote&&S.vote.ev&&S.vote.ev.date?'<button class="act" id="pullDate" style="margin-left:6px;font-size:12px;flex:0 0 auto">공지 날짜</button>':''}</div>
       <div class="rowln"><span style="width:48px;flex:0 0 auto;color:var(--muted);font-size:13px">장소</span><input class="in" id="mtPlace" value="${esc(mt.place)}" placeholder="장소(선택)" style="flex:1;min-width:0;width:auto" ${CE?'':'disabled'}></div>
       <div class="h" style="margin-top:6px"><span>수입① 회비</span><span class="sum">${fmt(sumDues())}</span></div>
@@ -706,6 +714,8 @@ function modDues(){
   stage.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{S.curMeet=+b.dataset.mt;save();render();});
   const addMt=stage.querySelector('#addMt'); if(addMt)addMt.onclick=()=>{ const last=S.meetings.reduce((a,b)=>b.round>a.round?b:a,S.meetings[0]); const ld=last; const i2=S.members.filter(m=>m.active).reduce((s,m)=>{const d=ld.dues[m.id];return s+(d&&!d.absent?(+d.amt||0):0);},0)+ld.donos.reduce((s,d)=>s+(+d.amt||0),0); const e2=ld.exps.reduce((s,e)=>s+(+e.amt||0),0); const co=(+ld.carryIn||0)+i2-e2; const nd={round:last.round+1,date:todayStr(),place:'',carryIn:co,award:'',champ:'',dues:{},donos:[],exps:[]}; S.members.forEach(m=>{nd.dues[m.id]={amt:0,absent:false,owed:(ld.dues[m.id]?+ld.dues[m.id].owed||0:0)};}); S.meetings.push(nd); S.meetings.sort((a,b)=>b.round-a.round); S.curMeet=S.meetings.findIndex(x=>x.round===nd.round); save();render(); };
   if(CE){
+    const mtR=stage.querySelector('#mtRound'); if(mtR)mtR.onchange=e=>{ const v=Math.round(+e.target.value); if(!v||v<1)return modDues(); const mo=M(); mo.round=v; S.meetings.sort((a,b)=>b.round-a.round); S.curMeet=S.meetings.indexOf(mo); save(); modDues(); };
+    const mtDel=stage.querySelector('#mtDel'); if(mtDel)mtDel.onclick=()=>uiConfirm('제'+M().round+'회 결산을 삭제할까요?<br>(되돌릴 수 없습니다)',()=>{ S.meetings.splice(S.curMeet,1); if(S.curMeet>=S.meetings.length)S.curMeet=S.meetings.length-1; if(S.curMeet<0)S.curMeet=0; save(); render(); });
     const mtD=stage.querySelector('#mtDate'); if(mtD)mtD.onchange=e=>{M().date=e.target.value||M().date;save();modDues();};
     const mtP=stage.querySelector('#mtPlace'); if(mtP)mtP.oninput=e=>{M().place=e.target.value;save();};
     const pd=stage.querySelector('#pullDate'); if(pd)pd.onclick=()=>{if(S.vote&&S.vote.ev&&S.vote.ev.date){M().date=S.vote.ev.date;save();modDues();}};
