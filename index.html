@@ -23,7 +23,8 @@
   .app{width:100%;max-width:480px;height:100%;display:flex;flex-direction:column;background:var(--navy);overflow:hidden;position:relative}
   /* header */
   .hdr{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:11px 12px;border-bottom:1px solid var(--line);background:var(--navy)}
-  .hdr .bk{border:none;background:transparent;color:#fff;font-size:20px;cursor:pointer;width:30px;flex:0 0 auto}
+  .hdr .bk{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.14);color:#fff;font-size:15px;font-weight:800;cursor:pointer;flex:0 0 auto;padding:7px 13px 7px 10px;border-radius:10px;display:flex;align-items:center;gap:2px;line-height:1;-webkit-tap-highlight-color:transparent}
+  .hdr .bk:active{background:rgba(255,255,255,.28)}
   .hdr .ti{flex:1;font-size:16px;font-weight:800;text-align:center}
   .hdr .lk{border:1px solid var(--line);background:var(--navy2);color:var(--muted);font-family:inherit;font-weight:700;font-size:11px;border-radius:8px;padding:7px 9px;cursor:pointer;white-space:nowrap}
   .hdr .lk.on{background:var(--gold);color:var(--navy);border-color:var(--gold)}
@@ -200,7 +201,7 @@
 <body>
 <div class="app">
   <div class="hdr" id="hdr" style="display:none">
-    <button class="bk" id="bkBtn">‹</button><div class="ti" id="hTitle"></div>
+    <button class="bk" id="bkBtn">‹ 뒤로</button><div class="ti" id="hTitle"></div>
     <button class="lk" id="lkBtn">🔒</button>
   </div>
   <div class="stage" id="stage"></div>
@@ -220,7 +221,7 @@ let _fref=null,_applyingRemote=false,_online=false;
 function save(){ try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} if(_fref&&!_applyingRemote){ try{_fref.set(S);}catch(e){} } }
 function fbSet(path,value){ try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} if(_fref&&!_applyingRemote){ try{_fref.child(path).set(value);}catch(e){} } }
 function load(){ try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null;}catch(e){return null;} }
-function migrate(){ if(!S.pins)S.pins={admin:'0829',chong:'1234'}; if(!Array.isArray(S.meetings))S.meetings=[]; S.meetings.forEach(m=>{if(m.champ===undefined)m.champ=(m.round===240?'김부만':'');}); if(!S.vote)S.vote={ev:{},pick:{},guests:[],me:null}; if(!S.vote.ev)S.vote.ev={}; if(S.vote.ev.canceled===undefined)S.vote.ev.canceled=false; if(!S.officers)S.officers={pres:'황봉하',mgr:'황승진',dir:'김종현'}; if(!S.handi)S.handi={score:{},ov:{},log:[]}; if(!S.handi.log)S.handi.log=[]; if(!S.roles)S.roles={c1:'',c2:''}; if(!S.round)S.round=defaultRound(); else{const R=S.round; if(!R.course)R.course=defaultRound().course; if(!R.groups)R.groups={1:[],2:[],3:[],4:[]}; [1,2,3,4].forEach(g=>{if(!R.groups[g])R.groups[g]=[];}); if(!R.scorer)R.scorer={}; if(!R.scores)R.scores={}; if(!R.nearCm)R.nearCm={}; if(!R.mode)R.mode='stroke'; if(R.published===undefined)R.published=false; if(R.nearHole===undefined)R.nearHole=null; if(R.longHole===undefined)R.longHole=null; if(R.longWinner===undefined)R.longWinner=''; } }
+function migrate(){ if(!S.pins)S.pins={admin:'0829',chong:'1234'}; if(!Array.isArray(S.meetings))S.meetings=[]; S.meetings.forEach(m=>{if(m.champ===undefined)m.champ=(m.round===240?'김부만':''); if(!m.dues||typeof m.dues!=='object')m.dues={}; if(!Array.isArray(m.donos))m.donos=[]; if(!Array.isArray(m.exps))m.exps=[];}); if(!S.vote)S.vote={ev:{},pick:{},guests:[],me:null}; if(!S.vote.ev)S.vote.ev={}; if(!S.vote.pick||typeof S.vote.pick!=='object')S.vote.pick={}; if(!Array.isArray(S.vote.guests))S.vote.guests=[]; if(S.vote.ev.canceled===undefined)S.vote.ev.canceled=false; if(!S.officers)S.officers={pres:'황봉하',mgr:'황승진',dir:'김종현'}; if(!S.handi)S.handi={score:{},ov:{},log:[]}; if(!S.handi.log)S.handi.log=[]; if(!S.roles)S.roles={c1:'',c2:''}; if(!S.round)S.round=defaultRound(); else{const R=S.round; if(!R.course)R.course=defaultRound().course; if(!R.groups)R.groups={1:[],2:[],3:[],4:[]}; [1,2,3,4].forEach(g=>{if(!R.groups[g])R.groups[g]=[];}); if(!R.scorer)R.scorer={}; if(!R.scores)R.scores={}; if(!R.nearCm)R.nearCm={}; if(!R.mode)R.mode='stroke'; if(R.published===undefined)R.published=false; if(R.nearHole===undefined)R.nearHole=null; if(R.longHole===undefined)R.longHole=null; if(R.longWinner===undefined)R.longWinner=''; } }
 function fbInit(){ if(typeof firebase==='undefined'||!firebase.database){ return; } try{ firebase.initializeApp(firebaseConfig); _fref=firebase.database().ref('state');
   _fref.on('value',snap=>{ const v=snap.val(); _online=true; if(!v){ try{_fref.set(S);}catch(e){} return; } _applyingRemote=true; S=v; migrate(); try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} const ae=document.activeElement; const typing=ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'||ae.tagName==='SELECT'||ae.isContentEditable); if(!typing) render(); _applyingRemote=false; }); }catch(e){ _fref=null; } }
 function defaults(){
@@ -276,8 +277,10 @@ function uiPin(){ sheet.innerHTML=`<h3>편집 모드</h3><p>관리자 또는 총
 let route='home';
 const parent={ 'sec:round':'home','sec:dues':'home','sec:rules':'home','vote':'sec:round','score':'sec:round','handi':'home','dues':'sec:dues','photos':'sec:dues','rules':'sec:rules','members':'sec:rules','security':'sec:rules' };
 const titles={ 'sec:round':'라운딩','sec:dues':'정모결산','sec:rules':'야생규정','vote':'참석 투표','handi':'핸디 관리','dues':'회비·지출 결산','photos':'사진첩','rules':'야생회 규정','members':'회원 관리','score':'조편성 · 스코어','security':'보안' };
-function go(r){ route=r; render(); }
-document.getElementById('bkBtn').onclick=()=>go(parent[route]||'home');
+function go(r){ if(r===route){render();return;} route=r; try{history.pushState({r:r},'');}catch(e){} render(); }
+document.getElementById('bkBtn').onclick=()=>{ if(route==='home')return; try{history.back();}catch(e){go(parent[route]||'home');} };
+window.addEventListener('popstate',e=>{ route=(e&&e.state&&e.state.r)||'home'; render(); });
+try{history.replaceState({r:'home'},'');}catch(e){}
 document.getElementById('lkBtn').onclick=()=>{ if(mode!=='view'){mode='view';render();} };
 
 function render(){
@@ -311,7 +314,7 @@ function homeHTML(){
       <div class="in">${evt.canceled?'<b style="color:#E8A33D">⚠ 정모 취소·이월</b> · ':''}<b>${mLabel}</b> ${nm.src==='auto'?'(셋째주·예정)':'(공지 확정)'}<br><b>회장</b> ${esc(S.officers.pres)} · <b>총무</b> ${esc(S.officers.mgr)} · <b>운영위원</b> ${esc(S.officers.dir)} · <b>회원</b> ${S.members.filter(m=>m.active).length}명</div></div>
     ${canEdit()?`<div style="display:flex;justify-content:flex-end;margin:-2px 0 8px"><button id="cancelToggle" style="background:${evt.canceled?'rgba(226,75,74,.16)':'rgba(255,255,255,.1)'};border:1px solid ${evt.canceled?'#E24B4A':'rgba(255,255,255,.25)'};color:${evt.canceled?'#ff9b9a':'#cdd9e6'};font-family:inherit;font-weight:700;font-size:11px;border-radius:8px;padding:6px 11px;cursor:pointer">${evt.canceled?'정모 취소 해제':'정모 취소·이월'}</button></div>`:''}
     <div class="grid">${cats.map(x=>`<div class="tile" data-go="${x.k}"><div class="ic" style="background:${x.c}22;color:${x.c}">${x.ic}</div><div class="tt">${x.t}</div><div class="subs">${x.subs.map(s=>`<span>${s}</span>`).join('')}</div></div>`).join('')}</div>
-    <div class="hfoot"><b style="color:#F2C14E">야생회 v1.0</b> · 2027-01-01<br>실시간 공유(Firebase) · 주소를 아는 회원 누구나 함께</div></div>`;
+    <div class="hfoot"><b style="color:#F2C14E">야생회 v1.1</b> · 2027-01-01<br>실시간 공유(Firebase) · 주소를 아는 회원 누구나 함께</div></div>`;
 }
 function bindHome(){ stage.querySelectorAll('[data-go]').forEach(t=>t.onclick=()=>go(t.dataset.go)); const hl=stage.querySelector('#homeLock'); if(hl)hl.onclick=()=>{ if(mode==='view')uiPinChong(); else {mode='view';render();} }; const ct=stage.querySelector('#cancelToggle'); if(ct)ct.onclick=()=>{ if(!S.vote.ev)S.vote.ev={}; S.vote.ev.canceled=!S.vote.ev.canceled; save(); render(); }; }
 
@@ -499,10 +502,10 @@ function modMembers(){
   const opt=cur=>'<option value="">미지정</option>'+act.map(m=>`<option value="${m.id}" ${m.id===cur?'selected':''}>${m.n}</option>`).join('');
   stage.innerHTML=`<div class="scroll">
     <div class="card"><div class="h"><span>편집 권한 (3인)</span></div>
-      <div class="rowln"><span style="width:58px;color:var(--bar2);font-weight:700;font-size:12px">관리자</span><span class="mid">운영자 (PIN 0829)</span></div>
+      <div class="rowln"><span style="width:58px;color:var(--bar2);font-weight:700;font-size:12px">관리자</span><span class="mid">운영자</span></div>
       <div class="rowln"><span style="width:58px;color:var(--bar2);font-weight:700;font-size:12px">총무1</span><select class="in" id="c1" ${isAdmin()?'':'disabled'}>${opt(S.roles.c1)}</select></div>
       <div class="rowln"><span style="width:58px;color:var(--bar2);font-weight:700;font-size:12px">총무2</span><select class="in" id="c2" ${isAdmin()?'':'disabled'}>${opt(S.roles.c2)}</select></div>
-      <div class="note">총무1·2는 관리자 모드에서 지정 → 총무 PIN(1234)으로 편집 권한.</div></div>
+      <div class="note">총무1·2는 관리자 모드에서 지정 → 총무 PIN으로 편집 권한.</div></div>
     ${canEdit()?`<div class="card"><div class="h"><span>＋ 신규 회원</span></div>
       <label class="lbl">이름</label><input class="in" id="fN" placeholder="이름">
       <label class="lbl">입회일</label><input class="in" id="fJ" type="date" value="${todayStr()}">
@@ -625,25 +628,25 @@ function modDues(){
   stage.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{S.curMeet=+b.dataset.mt;save();render();});
   const addMt=stage.querySelector('#addMt'); if(addMt)addMt.onclick=()=>{ const last=S.meetings.reduce((a,b)=>b.round>a.round?b:a,S.meetings[0]); const ld=last; const i2=S.members.filter(m=>m.active).reduce((s,m)=>{const d=ld.dues[m.id];return s+(d&&!d.absent?(+d.amt||0):0);},0)+ld.donos.reduce((s,d)=>s+(+d.amt||0),0); const e2=ld.exps.reduce((s,e)=>s+(+e.amt||0),0); const co=(+ld.carryIn||0)+i2-e2; const nd={round:last.round+1,date:todayStr(),place:'',carryIn:co,award:'',champ:'',dues:{},donos:[],exps:[]}; S.members.forEach(m=>{nd.dues[m.id]={amt:0,absent:false,owed:(ld.dues[m.id]?+ld.dues[m.id].owed||0:0)};}); S.meetings.push(nd); S.meetings.sort((a,b)=>b.round-a.round); S.curMeet=S.meetings.findIndex(x=>x.round===nd.round); save();render(); };
   if(canEdit()){
-    const mtD=stage.querySelector('#mtDate'); if(mtD)mtD.onchange=e=>{mt.date=e.target.value||mt.date;save();modDues();};
-    const mtP=stage.querySelector('#mtPlace'); if(mtP)mtP.oninput=e=>{mt.place=e.target.value;save();};
-    const pd=stage.querySelector('#pullDate'); if(pd)pd.onclick=()=>{if(S.vote&&S.vote.ev&&S.vote.ev.date){mt.date=S.vote.ev.date;save();modDues();}};
-    dl.querySelectorAll('[data-amt]').forEach(el=>el.onchange=e=>{mt.dues[el.dataset.amt].amt=+e.target.value||0;save();modDues();});
-    dl.querySelectorAll('[data-owed]').forEach(el=>el.onchange=e=>{mt.dues[el.dataset.owed].owed=+e.target.value||0;save();modDues();});
-    dl.querySelectorAll('[data-abs]').forEach(el=>el.onclick=()=>{const d=mt.dues[el.dataset.abs];if(!d.absent){d.absent=true;d.owed=(+d.owed||0)+50;}else{d.absent=false;d.owed=Math.max(0,(+d.owed||0)-50);}save();modDues();});
-    donoL.querySelectorAll('[data-dn]').forEach(el=>el.oninput=e=>{mt.donos[el.dataset.dn].n=e.target.value;save();});
-    donoL.querySelectorAll('[data-da]').forEach(el=>el.onchange=e=>{mt.donos[el.dataset.da].amt=+e.target.value||0;save();modDues();});
-    donoL.querySelectorAll('[data-ddel]').forEach(el=>el.onclick=()=>{mt.donos.splice(+el.dataset.ddel,1);save();modDues();});
-    stage.querySelector('#donoAdd').onclick=()=>{mt.donos.push({n:'',amt:0});save();modDues();};
-    expL.querySelectorAll('[data-en]').forEach(el=>el.oninput=e=>{mt.exps[el.dataset.en].n=e.target.value;save();});
-    expL.querySelectorAll('[data-ea]').forEach(el=>el.onchange=e=>{mt.exps[el.dataset.ea].amt=+e.target.value||0;save();modDues();});
-    expL.querySelectorAll('[data-edel]').forEach(el=>el.onclick=()=>{mt.exps.splice(+el.dataset.edel,1);save();modDues();});
-    stage.querySelector('#expAdd').onclick=()=>{mt.exps.push({n:'',amt:0});save();modDues();};
-    stage.querySelector('#ci').onchange=e=>{mt.carryIn=+e.target.value||0;save();modDues();};
-    stage.querySelector('#aw').oninput=e=>{mt.award=e.target.value;save();};
-    const ch=stage.querySelector('#champ'); if(ch)ch.oninput=e=>{mt.champ=e.target.value;save();};
+    const mtD=stage.querySelector('#mtDate'); if(mtD)mtD.onchange=e=>{M().date=e.target.value||M().date;save();modDues();};
+    const mtP=stage.querySelector('#mtPlace'); if(mtP)mtP.oninput=e=>{M().place=e.target.value;save();};
+    const pd=stage.querySelector('#pullDate'); if(pd)pd.onclick=()=>{if(S.vote&&S.vote.ev&&S.vote.ev.date){M().date=S.vote.ev.date;save();modDues();}};
+    dl.querySelectorAll('[data-amt]').forEach(el=>el.onchange=e=>{M().dues[el.dataset.amt].amt=+e.target.value||0;save();modDues();});
+    dl.querySelectorAll('[data-owed]').forEach(el=>el.onchange=e=>{M().dues[el.dataset.owed].owed=+e.target.value||0;save();modDues();});
+    dl.querySelectorAll('[data-abs]').forEach(el=>el.onclick=()=>{const d=M().dues[el.dataset.abs];if(!d.absent){d.absent=true;d.owed=(+d.owed||0)+50;}else{d.absent=false;d.owed=Math.max(0,(+d.owed||0)-50);}save();modDues();});
+    donoL.querySelectorAll('[data-dn]').forEach(el=>el.oninput=e=>{M().donos[el.dataset.dn].n=e.target.value;save();});
+    donoL.querySelectorAll('[data-da]').forEach(el=>el.onchange=e=>{M().donos[el.dataset.da].amt=+e.target.value||0;save();modDues();});
+    donoL.querySelectorAll('[data-ddel]').forEach(el=>el.onclick=()=>{M().donos.splice(+el.dataset.ddel,1);save();modDues();});
+    stage.querySelector('#donoAdd').onclick=()=>{M().donos.push({n:'',amt:0});save();modDues();};
+    expL.querySelectorAll('[data-en]').forEach(el=>el.oninput=e=>{M().exps[el.dataset.en].n=e.target.value;save();});
+    expL.querySelectorAll('[data-ea]').forEach(el=>el.onchange=e=>{M().exps[el.dataset.ea].amt=+e.target.value||0;save();modDues();});
+    expL.querySelectorAll('[data-edel]').forEach(el=>el.onclick=()=>{M().exps.splice(+el.dataset.edel,1);save();modDues();});
+    stage.querySelector('#expAdd').onclick=()=>{M().exps.push({n:'',amt:0});save();modDues();};
+    stage.querySelector('#ci').onchange=e=>{M().carryIn=+e.target.value||0;save();modDues();};
+    stage.querySelector('#aw').oninput=e=>{M().award=e.target.value;save();};
+    const ch=stage.querySelector('#champ'); if(ch)ch.oninput=e=>{M().champ=e.target.value;save();};
   }
-  stage.querySelector('#copy').onclick=e=>{ const inc=sumDues()+sumDono(),exp=sumExp(),out=(+mt.carryIn||0)+inc-exp; const txt=`[야생회 제${mt.round}회 결산]\n${mt.date} ${mt.place}\n전월 이월 ${fmt(mt.carryIn)}\n총수입 ${fmt(inc)} / 총지출 ${fmt(exp)}\n차기 이월 ${fmt(out)}\n상조 미수금 ${fmt(sumOwed())}\n시상: ${mt.award||'-'}`; const btn=e.target; const rst=()=>setTimeout(()=>{btn.textContent='결산 요약 복사 (카톡용)';},1800); const done=()=>{btn.textContent='복사됨 ✓';rst();};
+  stage.querySelector('#copy').onclick=e=>{ const mt=M(); const inc=sumDues()+sumDono(),exp=sumExp(),out=(+mt.carryIn||0)+inc-exp; const txt=`[야생회 제${mt.round}회 결산]\n${mt.date} ${mt.place}\n전월 이월 ${fmt(mt.carryIn)}\n총수입 ${fmt(inc)} / 총지출 ${fmt(exp)}\n차기 이월 ${fmt(out)}\n상조 미수금 ${fmt(sumOwed())}\n시상: ${mt.award||'-'}`; const btn=e.target; const rst=()=>setTimeout(()=>{btn.textContent='결산 요약 복사 (카톡용)';},1800); const done=()=>{btn.textContent='복사됨 ✓';rst();};
     const fb=()=>{try{const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();const ok=document.execCommand('copy');document.body.removeChild(ta);if(ok){done();return;}}catch(_){}btn.textContent='복사 실패 — 파일/주소에서 열면 됩니다';rst();};
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done).catch(fb);else fb(); };
 }
@@ -705,10 +708,10 @@ function modVote(){
       `<button class="tg d ${p.dinner?'on':''} ${lk}" data-tid="${m.id}" data-tk="dinner">${p.dinner?'참석':'저녁'}</button>`+
       `<button class="tg c ${p.cart?'on':''} ${lk}" data-tid="${m.id}" data-tk="cart">${p.cart?'사용':'카트'}</button>`;
     vlist.appendChild(row); });
-    vlist.onclick=e=>{ const nameEl=e.target.closest('[data-me]'); if(nameEl){ S.vote.me=nameEl.dataset.me; pk[nameEl.dataset.me].resp=true; save(); modVote(); return; }
-      const b=e.target.closest('[data-tid]'); if(!b||b.dataset.tid!==me)return; const p=pk[b.dataset.tid]; p[b.dataset.tk]=!p[b.dataset.tk]; p.resp=true; save(); modVote(); };
+    vlist.onclick=e=>{ const nameEl=e.target.closest('[data-me]'); if(nameEl){ S.vote.me=nameEl.dataset.me; if(!S.vote.pick[nameEl.dataset.me])S.vote.pick[nameEl.dataset.me]={golf:false,dinner:false,cart:false,resp:false}; S.vote.pick[nameEl.dataset.me].resp=true; save(); modVote(); return; }
+      const b=e.target.closest('[data-tid]'); if(!b||b.dataset.tid!==S.vote.me)return; const p=S.vote.pick[b.dataset.tid]; if(!p)return; p[b.dataset.tk]=!p[b.dataset.tk]; p.resp=true; save(); modVote(); };
   }
-  if(ed){ ['title','place','date','time','deadline','link'].forEach(k=>{const el=stage.querySelector('#ev_'+k);if(el){const ev2=(k==='date'||k==='deadline'||k==='time')?'change':'input';el.addEventListener(ev2,e=>{ev[k]=e.target.value;save();const ta=stage.querySelector('#noticeTa');if(ta)ta.value=notice();});}}); }
+  if(ed){ ['title','place','date','time','deadline','link'].forEach(k=>{const el=stage.querySelector('#ev_'+k);if(el){const ev2=(k==='date'||k==='deadline'||k==='time')?'change':'input';el.addEventListener(ev2,e=>{S.vote.ev[k]=e.target.value;save();const ta=stage.querySelector('#noticeTa');if(ta)ta.value=notice();});}}); }
   const cn=stage.querySelector('#copyNotice'); if(cn)cn.onclick=e=>cpy(notice(),e.target,'공지 복사');
   const cr=stage.querySelector('#copyRemind'); if(cr)cr.onclick=e=>cpy(remind(),e.target,'독촉 문구 복사');
   ['g','vg'].forEach(p=>{ ['Golf','Din','Cart'].forEach(s=>{const b=stage.querySelector('#'+p+s);if(b)b.onclick=()=>b.classList.toggle('on');});
