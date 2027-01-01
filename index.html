@@ -133,6 +133,60 @@
   .tg.on.g,.tg.on.d{background:#1c5236;border-color:var(--pos);color:#fff}
   .tg.on.c{background:#163a5c;border-color:#2E6FB0;color:#fff}
   .tg.lock{opacity:.32;pointer-events:none}
+  /* score */
+  .sctabs{display:flex;background:var(--navy2);border:1px solid var(--line);border-radius:9px;padding:3px;margin-bottom:10px}
+  .sctabs button{flex:1;border:none;background:transparent;color:var(--muted);font-family:inherit;font-size:12px;font-weight:700;padding:7px 0;border-radius:7px;cursor:pointer}
+  .sctabs button.on{background:var(--bar);color:#fff}
+  .tiles{display:flex;gap:7px;margin-bottom:8px}
+  .tile2{flex:1;background:var(--navy2);border:1px solid var(--line);border-radius:9px;padding:4px;text-align:center}
+  .tile2.pin{border-color:var(--bar);background:#12314f}
+  .tile2 .tl{font-size:9px;letter-spacing:.1em;color:var(--muted);font-weight:700}
+  .tile2 .tv{font-size:18px;font-weight:800;line-height:1.1}
+  .pcard{background:#13263B;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:8px}
+  .pcard.picked{opacity:.6}
+  .ph{background:var(--bar);color:#fff;text-align:center;font-weight:700;font-size:13px;padding:5px;display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}
+  .pbody{padding:6px 10px 8px}
+  .stepline{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .stepbtn{width:58px;height:46px;border:1px solid var(--line);background:var(--navy);border-radius:10px;color:#fff;font-size:28px;font-weight:800;line-height:1;cursor:pointer}
+  .stepbtn:active{transform:scale(.95)}.stepbtn:disabled{opacity:.3}
+  .bignum{flex:1;text-align:center}
+  .bignum .g{font-size:34px;font-weight:800;line-height:1}.bignum .g.empty{color:#53708f}
+  .bignum .pts{font-size:12px;color:var(--muted);margin-top:1px;font-weight:600}
+  .miniboxes{display:flex;gap:6px;margin-top:8px}
+  .mbox{flex:1;text-align:center}
+  .mbox .ml{font-size:9px;color:var(--muted);font-weight:700}
+  .mbox .mv{margin-top:2px;border:1px solid var(--line);background:var(--navy);border-radius:7px;padding:5px 0;font-size:15px;font-weight:800}
+  .mbox.pick .mv{cursor:pointer}.mbox.pick.on .mv{background:var(--neg);color:#fff;border-color:var(--neg)}
+  .mbox.par .mv{cursor:pointer}.mbox .mv.pos{color:var(--pos)}.mbox .mv.neg{color:var(--neg)}
+  .holebar{display:flex;align-items:center;justify-content:space-between;margin:10px 0 4px}
+  .holebar button{width:72px;height:42px;border:1px solid var(--line);background:var(--navy2);color:#fff;border-radius:9px;font-size:18px;cursor:pointer}
+  .holebar .mid{font-weight:700;font-size:15px}.holebar .mid small{color:var(--muted);font-weight:400}
+  .gtab2{flex:1;background:var(--navy2);border:1px solid var(--line);border-radius:9px;padding:8px 2px;text-align:center;cursor:pointer}
+  .gtab2.on{border-color:var(--bar);background:#12314f}
+  .gtab2 .gn{font-weight:800;font-size:14px}.gtab2 .gc{font-size:10px;color:var(--muted)}
+  .mem2{display:flex;align-items:center;gap:8px;background:var(--navy2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px}
+  .mem2 .nm{flex:1;font-weight:600;font-size:14px}.mem2 .hc{font-size:11px;color:var(--muted)}
+  .mem2.scorer{border-color:var(--gold);background:rgba(242,193,78,.12)}
+  .mem2 .star{width:38px;height:32px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:16px;cursor:pointer}
+  .mem2.scorer .star{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+  .mem2 .rm{width:32px;height:32px;border-radius:8px;border:none;background:transparent;color:var(--neg);font-size:18px;cursor:pointer}
+  .rchip{border:1px solid var(--line);background:var(--navy);color:#fff;border-radius:16px;padding:7px 11px;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;margin:0 6px 6px 0}
+  .rchip small{color:var(--muted);font-size:11px}.rchip.full{opacity:.4}
+  .rchip .inb{background:var(--bar);color:#fff;border-radius:8px;font-size:10px;padding:1px 6px}
+  table.bt{width:100%;border-collapse:collapse}
+  .bt th{font-size:11px;color:var(--muted);text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+  .bt td{padding:8px 4px;border-bottom:1px solid rgba(36,69,107,.6);font-size:14px}
+  .bt td.rk{font-weight:800;width:26px;color:var(--muted)}.bt tr.top1 td.rk{color:var(--gold)}
+  .bt td.gp{color:var(--muted);font-size:12px;width:34px}
+  .bt td.th2{text-align:center;color:var(--muted);font-family:monospace;width:40px}
+  .bt td.sc2{text-align:right;font-family:monospace;font-weight:700;width:54px}
+  .bt td.sc2.pos{color:var(--pos)}.bt td.sc2.neg{color:var(--neg)}
+  .bt tr.me td{background:rgba(62,134,201,.16)}
+  .gate2{padding:36px 20px;text-align:center;color:var(--muted);font-size:14px;line-height:1.7}
+  .hrow{display:grid;grid-template-columns:48px 1fr 1fr;gap:8px;align-items:center;margin-bottom:6px}
+  .hrow .hl{font-weight:700;color:var(--muted);font-size:13px;text-align:center}
+  .hrow .hh{font-size:11px;color:var(--gold);font-weight:700;text-align:center}
+  .hrow input{background:var(--navy);border:1px solid var(--line);border-radius:8px;color:#fff;font-family:ui-monospace,monospace;font-size:15px;text-align:center;padding:7px;width:100%}
 </style>
 </head>
 <body>
@@ -156,8 +210,9 @@ const KEY='yasaeng_v1';
 const firebaseConfig={apiKey:"AIzaSyBIXI0LNwPzK_2JL0P_fprdVdBk1coCyIE",authDomain:"yasaeng-a4e84.firebaseapp.com",databaseURL:"https://yasaeng-a4e84-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"yasaeng-a4e84",storageBucket:"yasaeng-a4e84.firebasestorage.app",messagingSenderId:"840797046634",appId:"1:840797046634:web:6f0e616e69ae4d2dde8713"};
 let _fref=null,_applyingRemote=false,_online=false;
 function save(){ try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} if(_fref&&!_applyingRemote){ try{_fref.set(S);}catch(e){} } }
+function fbSet(path,value){ try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} if(_fref&&!_applyingRemote){ try{_fref.child(path).set(value);}catch(e){} } }
 function load(){ try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null;}catch(e){return null;} }
-function migrate(){ if(!S.pins)S.pins={admin:'0829',chong:'1234'}; if(!Array.isArray(S.meetings))S.meetings=[]; S.meetings.forEach(m=>{if(m.champ===undefined)m.champ=(m.round===240?'김부만':'');}); if(!S.vote)S.vote={ev:{},pick:{},guests:[],me:null}; if(!S.vote.ev)S.vote.ev={}; if(S.vote.ev.canceled===undefined)S.vote.ev.canceled=false; if(!S.officers)S.officers={pres:'황봉하',mgr:'황승진',dir:'김종현'}; if(!S.handi)S.handi={score:{},ov:{},log:[]}; if(!S.handi.log)S.handi.log=[]; if(!S.roles)S.roles={c1:'',c2:''}; }
+function migrate(){ if(!S.pins)S.pins={admin:'0829',chong:'1234'}; if(!Array.isArray(S.meetings))S.meetings=[]; S.meetings.forEach(m=>{if(m.champ===undefined)m.champ=(m.round===240?'김부만':'');}); if(!S.vote)S.vote={ev:{},pick:{},guests:[],me:null}; if(!S.vote.ev)S.vote.ev={}; if(S.vote.ev.canceled===undefined)S.vote.ev.canceled=false; if(!S.officers)S.officers={pres:'황봉하',mgr:'황승진',dir:'김종현'}; if(!S.handi)S.handi={score:{},ov:{},log:[]}; if(!S.handi.log)S.handi.log=[]; if(!S.roles)S.roles={c1:'',c2:''}; if(!S.round)S.round=defaultRound(); else{const R=S.round; if(!R.course)R.course=defaultRound().course; if(!R.groups)R.groups={1:[],2:[],3:[],4:[]}; [1,2,3,4].forEach(g=>{if(!R.groups[g])R.groups[g]=[];}); if(!R.scorer)R.scorer={}; if(!R.scores)R.scores={}; if(!R.nearCm)R.nearCm={}; if(!R.mode)R.mode='stroke'; if(R.published===undefined)R.published=false; if(R.nearHole===undefined)R.nearHole=null; if(R.longHole===undefined)R.longHole=null; if(R.longWinner===undefined)R.longWinner=''; } }
 function fbInit(){ if(typeof firebase==='undefined'||!firebase.database){ return; } try{ firebase.initializeApp(firebaseConfig); _fref=firebase.database().ref('state');
   _fref.on('value',snap=>{ const v=snap.val(); _online=true; if(!v){ try{_fref.set(S);}catch(e){} return; } _applyingRemote=true; S=v; migrate(); try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} const ae=document.activeElement; const typing=ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'||ae.tagName==='SELECT'||ae.isContentEditable); if(!typing) render(); _applyingRemote=false; }); }catch(e){ _fref=null; } }
 function defaults(){
@@ -256,13 +311,141 @@ function bindHome(){ stage.querySelectorAll('[data-go]').forEach(t=>t.onclick=()
 function menu(items){ stage.innerHTML=`<div class="menu">${items.map(x=>`<div class="mitem" data-go="${x.k}" ${x.ext?`data-ext="${x.ext}"`:''}><div class="mi">${x.ic}</div><div class="mb"><div class="mt">${x.t}</div><div class="ms">${x.s}</div></div><div class="ar">›</div></div>`).join('')}</div>`;
   stage.querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>{ if(el.dataset.ext){window.open(el.dataset.ext,'_blank');return;} go(el.dataset.go); }); }
 function secRound(){ menu([
-  {k:'vote',ic:'🗳️',t:'참석 투표',s:'정모 참석·저녁·카트 집계'} ]); }
-const SCORE_URL='https://claude.ai/artifact/7dwJahCjyDe15ZrEUvxVoK';
+  {k:'vote',ic:'🗳️',t:'참석 투표',s:'정모 참석·저녁·카트 집계'},
+  {k:'score',ic:'⛳',t:'조편성·스코어',s:'라이브 스코어·리더보드·시상'} ]); }
+/* ========== 조편성·스코어 ========== */
+function defaultRound(){ return { course:{name:'Strathfield Golf Club', par:[5,3,5,4,3,3,4,5,4,3,5,4,3,4,5,3,4,4], idx:[18,17,5,14,8,10,11,6,9,7,12,3,15,13,2,16,4,1]}, mode:'stroke', groups:{1:[],2:[],3:[],4:[]}, scorer:{1:null,2:null,3:null,4:null}, scores:{}, published:false, nearHole:null, longHole:null, longWinner:'', nearCm:{} }; }
+const sActive=()=>S.members.filter(m=>m.active);
+const sPAR=()=>S.round.course.par, sIDX=()=>S.round.course.idx;
+const recvG=(hcp,i)=>Math.floor(hcp/18)+(((hcp%18)>=i)?1:0);
+const toPar=v=> v>0?('+'+v):(v<0?String(v):'E');
+function sMemberOf(id){ const g=S.round.groups; for(const k in g) if((g[k]||[]).includes(id)) return +k; return null; }
+function sGetP(id){ return byId(id); }
+function sScore(id){ if(!S.round.scores[id])S.round.scores[id]={}; return S.round.scores[id]; }
+function sHoleCalc(m,hole){ const PAR=sPAR(),IDX=sIDX(); const g=sScore(m.id)[hole], s=recvG(Math.round(m.hcp),IDX[hole]);
+  if(g==='P') return {g:'P',s,net:'P'}; if(g==null) return {g:null,s,net:null}; return {g,s,net:g-s}; }
+function sStat(m){ const PAR=sPAR(),IDX=sIDX(); let thru=0,ntp=0,pts=0; const sc=sScore(m.id);
+  for(let h=0;h<18;h++){ const g=sc[h]; if(g==null)continue; thru++; const s=recvG(Math.round(m.hcp),IDX[h]);
+    if(g==='P'){ntp+=3;} else { const net=g-s; ntp+=(net-PAR[h]); pts+=Math.max(0,(PAR[h]-net)+2);} } return {thru,ntp,pts}; }
+function myGroup(){ return (S.vote&&S.vote.me)?sMemberOf(S.vote.me):null; }
+function canScoreG(g){ return canEdit() || (S.vote && S.vote.me && S.round.scorer[g]===S.vote.me); }
+
+let scoreTab='entry', scoreHole=0, scoreGroup=1;
 function modScore(){
-  const fallback=`<div style="padding:30px 20px;text-align:center"><div style="color:var(--muted);line-height:1.6;margin-bottom:16px">조편성·라이브 스코어는 별도 화면입니다.<br>아래 버튼으로 여세요.</div><a class="btnp" style="display:inline-block;text-decoration:none;width:auto;padding:12px 20px" href="${SCORE_URL}" target="_blank">조편성·스코어 열기</a></div>`;
-  stage.innerHTML=`<div id="scoreEmbed" title="라이브 스코어" style="width:100%;height:100%">${fallback}</div>`;
-  (async()=>{ try{ const embed=await window.claude?.use?.('embed');
-    if(embed&&embed.render){ await embed.render(document.getElementById('scoreEmbed'),{server:'Artifacts',tool:'render_artifact',input:{slug:SCORE_URL}}); } }catch(e){} })();
+  if(!S.round)S.round=defaultRound();
+  const ed=canEdit();
+  const tabs=[['course','코스'],['setup','조편성'],['entry','스코어'],['board','리더보드']].filter(t=>t[0]!=='setup'||ed);
+  if(scoreTab==='setup'&&!ed)scoreTab='entry';
+  const tabBar=`<div class="sctabs">${tabs.map(t=>`<button class="${scoreTab===t[0]?'on':''}" data-sct="${t[0]}">${t[1]}</button>`).join('')}</div>`;
+  stage.innerHTML=`<div class="scroll">${tabBar}<div id="scbody"></div></div>`;
+  stage.querySelectorAll('[data-sct]').forEach(el=>el.onclick=()=>{scoreTab=el.dataset.sct;modScore();});
+  if(scoreTab==='course') scCourse();
+  else if(scoreTab==='setup') scSetup();
+  else if(scoreTab==='board') scBoard();
+  else scEntry();
+}
+function scCourse(){
+  const ed=canEdit(); const c=S.round.course; const box=document.getElementById('scbody');
+  let h=`<div class="card"><div class="h"><span>코스 · ${esc(c.name)}</span></div>
+    <label class="lbl">코스 이름</label><input class="in" id="cName" value="${esc(c.name)}" ${ed?'':'disabled'}>
+    <div class="note">18홀 파·인덱스 (인덱스=스코어카드 핸디 순위)</div>
+    <div class="hrow head" style="margin-top:8px"><div class="hl">홀</div><div class="hh">파</div><div class="hh">인덱스</div></div>`;
+  for(let i=0;i<18;i++){ h+=`<div class="hrow"><div class="hl">H${i+1}</div><input type="number" inputmode="numeric" data-cf="par" data-ch="${i}" value="${c.par[i]}" ${ed?'':'disabled'}><input type="number" inputmode="numeric" data-cf="idx" data-ch="${i}" value="${c.idx[i]}" ${ed?'':'disabled'}></div>`; }
+  h+=`</div>`; box.innerHTML=h;
+  if(ed){ box.querySelector('#cName').oninput=e=>{c.name=e.target.value;save();};
+    box.querySelectorAll('[data-cf]').forEach(el=>el.onchange=e=>{const i=+el.dataset.ch,v=parseInt(el.value,10);if(isNaN(v))return;if(el.dataset.cf==='par')c.par[i]=v;else c.idx[i]=v;save();}); }
+}
+function sRandom(){ const ids=sActive().map(m=>m.id); for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]];}
+  const sizes=[4,4,4,3]; S.round.groups={1:[],2:[],3:[],4:[]}; let k=0; for(let g=1;g<=4;g++){for(let s=0;s<sizes[g-1]&&k<ids.length;s++)S.round.groups[g].push(ids[k++]);}
+  S.round.scorer={1:S.round.groups[1][0]||null,2:S.round.groups[2][0]||null,3:S.round.groups[3][0]||null,4:S.round.groups[4][0]||null}; save(); }
+function scSetup(){
+  const box=document.getElementById('scbody'); const R=S.round; const ed=canEdit();
+  if(!ed){ box.innerHTML='<div class="gate2">조편성은 총무만 볼 수 있습니다.</div>'; return; }
+  const pub=R.published?`<div class="card"><div class="h"><span>공개 상태</span></div><div class="rowln"><span class="mid" style="color:var(--pos)">✓ 회원에게 공개됨</span><button class="act" id="pubT">비공개로</button></div></div>`
+    :`<div class="card"><div class="h"><span>공개 상태</span></div><div class="rowln"><span class="mid">🔒 비공개(초안)</span><button class="btnp" id="pubT" style="width:auto;padding:8px 12px">📢 회원에게 공개</button></div></div>`;
+  const modeRow=`<div class="card"><div class="h"><span>경기 방식</span></div><div style="display:flex;gap:6px"><button class="chip ${R.mode==='stroke'?'on':''}" data-smode="stroke">스트로크</button><button class="chip ${R.mode==='stableford'?'on':''}" data-smode="stableford">스테이블포드</button></div></div>`;
+  const gt=[1,2,3,4].map(g=>{ const sp=R.scorer[g]&&sGetP(R.scorer[g])?sGetP(R.scorer[g]).n:'입력자 미정'; return `<div class="gtab2 ${g===scoreGroup?'on':''}" data-sg="${g}"><div class="gn">${g}조</div><div class="gc">${(R.groups[g]||[]).length}명 · ${sp}</div></div>`; }).join('');
+  const gm=(R.groups[scoreGroup]||[]).map(id=>{ const m=sGetP(id); if(!m)return ''; const isSc=R.scorer[scoreGroup]===id;
+    return `<div class="mem2 ${isSc?'scorer':''}"><div class="nm">${esc(m.n)}</div><div class="hc">핸디 ${Math.round(m.hcp)}</div><button class="star" data-sstar="${id}">${isSc?'⭐':'☆'}</button><button class="rm" data-srm="${id}">✕</button></div>`; }).join('')||'<div class="note">아직 비어 있음 — 아래 명단을 탭해 추가</div>';
+  const ro=sActive().map(m=>{ const g=sMemberOf(m.id); if(g===scoreGroup)return ''; const full=(R.groups[scoreGroup]||[]).length>=4;
+    return `<button class="rchip ${full?'full':''}" data-sadd="${m.id}">${esc(m.n)} <small>${Math.round(m.hcp)}</small>${g?`<span class="inb">${g}조</span>`:''}</button>`; }).join('');
+  const par3=[],lng=[]; for(let i=0;i<18;i++){ if(R.course.par[i]===3)par3.push(i); if(R.course.par[i]>=4)lng.push(i); }
+  const opt=(arr,sel)=>'<option value="">미지정</option>'+arr.map(i=>`<option value="${i}" ${i===sel?'selected':''}>H${i+1} (파${R.course.par[i]})</option>`).join('');
+  const award=`<div class="card"><div class="h"><span>🏆 시상 설정</span></div>
+    <div class="rowln"><span style="width:60px;font-size:12px;color:var(--muted)">니어 홀</span><select class="in" id="awNear">${opt(par3,R.nearHole)}</select></div>
+    <div class="rowln"><span style="width:60px;font-size:12px;color:var(--muted)">롱기 홀</span><select class="in" id="awLong">${opt(lng,R.longHole)}</select></div>
+    <label class="lbl">롱기 우승자 (총무 직접 입력)</label><select class="in" id="awLongW"><option value="">선택</option>${sActive().map(m=>`<option value="${m.id}" ${R.longWinner===m.id?'selected':''}>${esc(m.n)}</option>`).join('')}</select></div>`;
+  box.innerHTML=`${pub}${modeRow}
+    <div class="card"><div class="h"><span>조 편성</span><button class="act" id="rndBtn" style="border-color:var(--gold);color:var(--gold)">🎲 랜덤</button></div>
+    <div class="note">① 조 선택 → ② 아래 명단 탭하면 그 조에 추가 → ③ 조원 ⭐ 탭하면 입력자</div>
+    <div style="display:flex;gap:6px;margin:8px 0">${gt}</div><div id="gmem">${gm}</div>
+    <div class="note" style="margin-top:10px">회원 명단 — 탭하면 선택한 조에 (한 조 최대 4명)</div>
+    <div style="margin-top:4px">${ro}</div></div>${award}`;
+  box.querySelectorAll('[data-smode]').forEach(el=>el.onclick=()=>{R.mode=el.dataset.smode;save();scSetup();});
+  const pt=box.querySelector('#pubT'); if(pt)pt.onclick=()=>{R.published=!R.published;save();scSetup();};
+  box.querySelectorAll('[data-sg]').forEach(el=>el.onclick=()=>{scoreGroup=+el.dataset.sg;scSetup();});
+  box.querySelectorAll('[data-sstar]').forEach(el=>el.onclick=()=>{R.scorer[scoreGroup]=R.scorer[scoreGroup]===el.dataset.sstar?null:el.dataset.sstar;save();scSetup();});
+  box.querySelectorAll('[data-srm]').forEach(el=>el.onclick=()=>{R.groups[scoreGroup]=(R.groups[scoreGroup]||[]).filter(x=>x!==el.dataset.srm);if(R.scorer[scoreGroup]===el.dataset.srm)R.scorer[scoreGroup]=null;save();scSetup();});
+  box.querySelectorAll('[data-sadd]').forEach(el=>el.onclick=()=>{const id=el.dataset.sadd;if((R.groups[scoreGroup]||[]).length>=4)return;const g=sMemberOf(id);if(g){R.groups[g]=R.groups[g].filter(x=>x!==id);if(R.scorer[g]===id)R.scorer[g]=null;}R.groups[scoreGroup]=R.groups[scoreGroup]||[];R.groups[scoreGroup].push(id);save();scSetup();});
+  box.querySelector('#rndBtn').onclick=()=>uiConfirm('현재 편성을 지우고 랜덤으로 다시 섞을까요?',()=>{sRandom();scSetup();});
+  const an=box.querySelector('#awNear'); if(an)an.onchange=e=>{R.nearHole=e.target.value===''?null:+e.target.value;save();};
+  const al=box.querySelector('#awLong'); if(al)al.onchange=e=>{R.longHole=e.target.value===''?null:+e.target.value;save();};
+  const aw=box.querySelector('#awLongW'); if(aw)aw.onchange=e=>{R.longWinner=e.target.value;save();};
+}
+function scEntry(){
+  const box=document.getElementById('scbody'); const R=S.round; const ed=canEdit();
+  if(!R.published){ box.innerHTML='<div class="gate2">🔒 조편성 공개 전입니다.<br>총무가 공개하면 조와 점수 입력이 열립니다.</div>'; return; }
+  let g = ed?scoreGroup:myGroup();
+  if(!g){ box.innerHTML='<div class="gate2">내 조를 찾을 수 없습니다.<br>참석 투표에서 본인 이름을 한 번 탭하면<br>자동으로 본인 조 스코어카드가 열립니다.</div>'; return; }
+  const canScore=canScoreG(g); const PAR=sPAR(),IDX=sIDX();
+  const gsel= ed?`<div style="display:flex;gap:6px;margin-bottom:8px">${[1,2,3,4].map(x=>`<button class="chip ${x===scoreGroup?'on':''}" data-eg="${x}">${x}조</button>`).join('')}</div>`:`<div class="note" style="margin-bottom:6px">내 조: <b style="color:var(--bar2)">${g}조</b>${canScore?' · 입력 가능':' · 보기 전용'}</div>`;
+  const tiles=`<div class="tiles"><div class="tile2"><div class="tl">홀</div><div class="tv">${scoreHole+1}</div></div><div class="tile2"><div class="tl">PAR</div><div class="tv">${PAR[scoreHole]}</div></div><div class="tile2 pin"><div class="tl">인덱스</div><div class="tv">${IDX[scoreHole]}</div></div></div>`;
+  let nbest=null; if(scoreHole===R.nearHole){ (R.groups[g]||[]).forEach(id=>{const v=R.nearCm[id];if(v!=null&&v!==''&&(nbest==null||+v<+R.nearCm[nbest]))nbest=id;}); }
+  let cards='';
+  (R.groups[g]||[]).forEach(id=>{ const m=sGetP(id); if(!m)return; const c=sHoleCalc(m,scoreHole);
+    let sub; if(c.net==null)sub='&nbsp;'; else if(c.net==='P')sub='픽업'; else if(R.mode==='stableford')sub=Math.max(0,(PAR[scoreHole]-c.net)+2)+' 포인트'; else sub='네트 '+toPar(c.net-PAR[scoreHole]);
+    const netCls=(c.net!=null&&c.net!=='P')?(c.net-PAR[scoreHole]<0?'pos':(c.net-PAR[scoreHole]>0?'neg':'')):''; const dis=canScore?'':'disabled';
+    cards+=`<div class="pcard${c.g==='P'?' picked':''}"><div class="ph">${esc(m.n)} (핸디 ${Math.round(m.hcp)})${scoreHole===R.nearHole?`${id===nbest?'<span style="color:#F2C14E;font-size:15px">⭐</span>':''}<input type="number" inputmode="numeric" data-near="${id}" value="${R.nearCm[id]!=null?R.nearCm[id]:''}" placeholder="니어cm" ${dis} style="width:92px;text-align:center;border-radius:7px;border:2px solid ${id===nbest?'#F2C14E':'rgba(255,255,255,.5)'};background:rgba(255,255,255,.92);color:#13263B;font-family:ui-monospace;font-size:13px;font-weight:700;padding:5px">`:''}</div>
+      <div class="pbody"><div class="stepline">
+        <button class="stepbtn" data-sa="dec" data-id="${id}" ${dis}>−</button>
+        <div class="bignum"><div class="g ${c.g==null?'empty':''}">${c.g==null?'—':c.g}</div><div class="pts">${sub}</div></div>
+        <button class="stepbtn" data-sa="inc" data-id="${id}" ${dis}>＋</button></div>
+        <div class="miniboxes">
+          <div class="mbox par"><div class="ml">PAR</div><div class="mv" data-sa="par" data-id="${id}">${PAR[scoreHole]}</div></div>
+          <div class="mbox"><div class="ml">받는타수</div><div class="mv">${c.s}</div></div>
+          <div class="mbox pick ${c.g==='P'?'on':''}"><div class="ml">픽업</div><div class="mv" data-sa="pick" data-id="${id}">P</div></div>
+          <div class="mbox"><div class="ml">네트</div><div class="mv ${netCls}">${c.net==null?'·':c.net}</div></div>
+        </div></div></div>`;
+  });
+  const holebar=`<div class="holebar"><button data-hn="-1">◀</button><div class="mid">홀 ${scoreHole+1} <small>/ 18</small></div><button data-hn="1">▶</button></div>`;
+  box.innerHTML=`${gsel}${tiles}${cards||'<div class="note">이 조에 배정된 인원이 없습니다.</div>'}${holebar}<div class="note" style="text-align:center">← 좌우로 밀어 홀 이동 →${canScore?'':' · 보기 전용(입력 불가)'}</div>`;
+  box.querySelectorAll('[data-eg]').forEach(el=>el.onclick=()=>{scoreGroup=+el.dataset.eg;scEntry();});
+  box.querySelectorAll('[data-hn]').forEach(el=>el.onclick=()=>{scoreHole=(scoreHole+ +el.dataset.hn+18)%18;scEntry();});
+  if(canScore){
+    box.querySelectorAll('[data-sa]').forEach(el=>el.onclick=()=>{const id=el.dataset.id,a=el.dataset.sa;const arr=sScore(id);let gv=arr[scoreHole];
+      if(a==='inc')gv=(gv==null||gv==='P')?1:Math.min(gv+1,15);
+      else if(a==='dec'){if(gv==null||gv==='P')gv=null;else{gv=gv-1;if(gv<1)gv=null;}}
+      else if(a==='par')gv=PAR[scoreHole]; else if(a==='pick')gv=(gv==='P')?null:'P';
+      arr[scoreHole]=gv; fbSet('round/scores/'+id,arr); scEntry();});
+    box.querySelectorAll('[data-near]').forEach(el=>{el.oninput=e=>{const v=e.target.value===''?null:(+e.target.value);R.nearCm[el.dataset.near]=v;fbSet('round/nearCm/'+el.dataset.near,v);};el.onchange=()=>scEntry();});
+  }
+  box.ontouchstart=e=>{const t=e.changedTouches[0];box._x0=t.clientX;box._y0=t.clientY;};
+  box.ontouchend=e=>{if(box._x0==null)return;const t=e.changedTouches[0],dx=t.clientX-box._x0,dy=t.clientY-box._y0;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5){scoreHole=(scoreHole+(dx<0?1:-1)+18)%18;scEntry();}box._x0=null;};
+}
+function scBoard(){
+  const box=document.getElementById('scbody'); const R=S.round; const sf=R.mode==='stableford';
+  if(!R.published){ box.innerHTML='<div class="gate2">조편성 공개 전 — 총무가 공개하면 순위가 열립니다.</div>'; return; }
+  const my=myGroup();
+  const rows=sActive().filter(m=>sMemberOf(m.id)).map(m=>({m,g:sMemberOf(m.id),...sStat(m)})).sort((a,b)=> sf?(b.pts-a.pts):(a.ntp-b.ntp));
+  const _lw=R.longWinner&&sGetP(R.longWinner)?sGetP(R.longWinner).n:'';
+  let h=`<div class="card"><div class="h"><span>실시간 순위 · ${sf?'스테이블포드':'네트'}${_lw?' · 롱기 '+esc(_lw):''}</span></div>
+    <table class="bt"><thead><tr><th></th><th>이름</th><th>조</th><th style="text-align:center">홀</th><th style="text-align:right">${sf?'점수':'네트'}</th></tr></thead><tbody>`;
+  rows.forEach((r,i)=>{ const sc=r.thru?(sf?r.pts+'점':toPar(r.ntp)):'—'; const cls=sf?'':(r.ntp<0?'pos':(r.ntp>0?'neg':''));
+    h+=`<tr class="${i===0?'top1':''}${r.g===my?' me':''}"><td class="rk">${i+1}</td><td>${esc(r.m.n)}</td><td class="gp">${r.g}조</td><td class="th2">${r.thru||'—'}</td><td class="sc2 ${cls}">${sc}</td></tr>`; });
+  h+=`</tbody></table></div>`;
+  if(R.nearHole!=null){ const recs=sActive().filter(m=>R.nearCm[m.id]!=null&&R.nearCm[m.id]!=='').map(m=>({m,v:+R.nearCm[m.id]})).sort((a,b)=>a.v-b.v);
+    h+=`<div class="card"><div class="h"><span>실시간 니어 (H${R.nearHole+1})</span></div>${recs.length?recs.map((r,i)=>`<div class="rowln"><span class="mid">${i===0?'<span style="color:#F2C14E">⭐</span> ':(i+1)+'. '}${esc(r.m.n)}</span><b style="font-family:ui-monospace">${r.v}cm</b></div>`).join(''):'<div class="note">아직 니어 기록 없음</div>'}</div>`; }
+  box.innerHTML=h;
 }
 function secDues(){ menu([
   {k:'dues',ic:'💰',t:'회비·지출 결산',s:'회차별 결산 · 상조 미수금 · 시상'},
