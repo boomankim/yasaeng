@@ -191,6 +191,8 @@ function thirdSun(y,m){ const d=new Date(y,m,1); const off=(7-d.getDay())%7; ret
 function nextMeet(){ const now=new Date(); now.setHours(0,0,0,0); const ev=(S.vote&&S.vote.ev)?S.vote.ev:{}; if(ev.date&&!ev.canceled){ const d=new Date(ev.date+'T00:00:00'); if(!isNaN(d))return {date:d,src:'announced'}; } let y=now.getFullYear(),m=now.getMonth(),c=thirdSun(y,m); if(ev.canceled){ c=thirdSun(y,m+1); if(c<now)c=thirdSun(y,m+2); } else if(c<now){ c=thirdSun(y,m+1); } return {date:c,src:'auto'}; }
 function dday(d){ const now=new Date(); now.setHours(0,0,0,0); const n=Math.round((d-now)/86400000); return n>0?('D-'+n):(n===0?'D-DAY':('D+'+(-n))); }
 const PIN_ADMIN='0829',PIN_CHONG='1234';
+const LOCK_OPEN='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>';
+const LOCK_CLOSED='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 
 const stage=document.getElementById('stage');
 const modal=document.getElementById('modal'),sheet=document.getElementById('sheet');
@@ -220,7 +222,7 @@ function render(){
   if(route==='home'){ hdr.style.display='none'; stage.innerHTML=homeHTML(); bindHome(); stage.scrollTop=0; return; }
   hdr.style.display='flex';
   document.getElementById('hTitle').textContent=titles[route]||'';
-  const lk=document.getElementById('lkBtn'); if(mode==='view'){ lk.style.display='none'; } else { lk.style.display=''; lk.className='lk on'; lk.textContent=mode==='admin'?'🔓 관리자':'🔓 총무'; }
+  const lk=document.getElementById('lkBtn'); if(mode==='view'){ lk.style.display='none'; } else { lk.style.display=''; lk.className='lk on'; lk.innerHTML=(mode==='admin'?LOCK_OPEN+' 관리자':LOCK_OPEN+' 총무'); }
   const R={ 'sec:round':secRound,'sec:dues':secDues,'sec:rules':secRules,'vote':modVote,'handi':modHandi,'dues':modDues,'photos':modPhotos,'rules':modRules,'members':modMembers,'score':modScore,'security':modSecurity };
   (R[route]||(()=>stage.innerHTML='<div class="scroll">준비 중</div>'))();
   stage.scrollTop=0;
@@ -234,7 +236,7 @@ function homeHTML(){
     {k:'sec:dues',ic:'💰',t:'정모결산',c:'#C98A1E',subs:['회비·지출','시상·사진']},
     {k:'sec:rules',ic:'📖',t:'야생규정',c:'#8A5DB0',subs:['규정·보안','회원 관리']},
   ];
-  const lkTxt = mode==='admin'?'🔓 관리자':(mode==='chong'?'🔓 총무':'🔒 총무 로그인');
+  const lkTxt = mode==='admin'?LOCK_OPEN+' 관리자':(mode==='chong'?LOCK_OPEN+' 총무':LOCK_CLOSED+' 총무 로그인');
   const _cm=S.meetings.filter(m=>m.champ).sort((a,b)=>b.round-a.round)[0];
   const champTxt=_cm?`제${_cm.round}회 우승 ${_cm.champ}`:'';
   const nm=nextMeet(); const _d=nm.date; const WD=['일','월','화','수','목','금','토'];
@@ -246,7 +248,7 @@ function homeHTML(){
       <div class="in">${evt.canceled?'<b style="color:#E8A33D">⚠ 정모 취소·이월</b> · ':''}<b>${mLabel}</b> ${nm.src==='auto'?'(셋째주·예정)':'(공지 확정)'}<br><b>회장</b> ${esc(S.officers.pres)} · <b>총무</b> ${esc(S.officers.mgr)} · <b>운영위원</b> ${esc(S.officers.dir)} · <b>회원</b> ${S.members.filter(m=>m.active).length}명</div></div>
     ${canEdit()?`<div style="display:flex;justify-content:flex-end;margin:-2px 0 8px"><button id="cancelToggle" style="background:${evt.canceled?'rgba(226,75,74,.16)':'rgba(255,255,255,.1)'};border:1px solid ${evt.canceled?'#E24B4A':'rgba(255,255,255,.25)'};color:${evt.canceled?'#ff9b9a':'#cdd9e6'};font-family:inherit;font-weight:700;font-size:11px;border-radius:8px;padding:6px 11px;cursor:pointer">${evt.canceled?'정모 취소 해제':'정모 취소·이월'}</button></div>`:''}
     <div class="grid">${cats.map(x=>`<div class="tile" data-go="${x.k}"><div class="ic" style="background:${x.c}22;color:${x.c}">${x.ic}</div><div class="tt">${x.t}</div><div class="subs">${x.subs.map(s=>`<span>${s}</span>`).join('')}</div></div>`).join('')}</div>
-    <div class="hfoot">실시간 공유 · Firebase 연동<br>주소를 아는 회원 누구나 함께 사용</div></div>`;
+    <div class="hfoot"><b style="color:#F2C14E">야생회 v1.0</b> · 2027-01-01<br>실시간 공유(Firebase) · 주소를 아는 회원 누구나 함께</div></div>`;
 }
 function bindHome(){ stage.querySelectorAll('[data-go]').forEach(t=>t.onclick=()=>go(t.dataset.go)); const hl=stage.querySelector('#homeLock'); if(hl)hl.onclick=()=>{ if(mode==='view')uiPinChong(); else {mode='view';render();} }; const ct=stage.querySelector('#cancelToggle'); if(ct)ct.onclick=()=>{ if(!S.vote.ev)S.vote.ev={}; S.vote.ev.canceled=!S.vote.ev.canceled; save(); render(); }; }
 
@@ -407,8 +409,8 @@ function modDues(){
   stage.innerHTML=`<div class="scroll">
     <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:8px">${S.meetings.map((m,i)=>`<button class="chip ${i===S.curMeet?'on':''}" data-mt="${i}">제${m.round}회 · ${m.date.slice(5)}</button>`).join('')}${canEdit()?'<button class="chip" id="addMt" style="border-style:dashed;color:var(--bar2)">＋ 다음</button>':''}</div>
     <div class="card"><div class="h"><span>제${mt.round}회 정기모임</span></div>
-      <div class="rowln"><span class="mid">날짜</span><input class="in" id="mtDate" type="date" value="${mt.date}" style="width:168px" ${canEdit()?'':'disabled'}>${canEdit()&&S.vote&&S.vote.ev&&S.vote.ev.date?'<button class="act" id="pullDate" style="margin-left:6px;font-size:12px">공지 날짜</button>':''}</div>
-      <div class="rowln"><span class="mid">장소</span><input class="in" id="mtPlace" value="${esc(mt.place)}" placeholder="장소(선택)" ${canEdit()?'':'disabled'}></div>
+      <div class="rowln"><span style="width:48px;flex:0 0 auto;color:var(--muted);font-size:13px">날짜</span><input class="in" id="mtDate" type="date" value="${mt.date}" style="flex:1;min-width:0;width:auto" ${canEdit()?'':'disabled'}>${canEdit()&&S.vote&&S.vote.ev&&S.vote.ev.date?'<button class="act" id="pullDate" style="margin-left:6px;font-size:12px;flex:0 0 auto">공지 날짜</button>':''}</div>
+      <div class="rowln"><span style="width:48px;flex:0 0 auto;color:var(--muted);font-size:13px">장소</span><input class="in" id="mtPlace" value="${esc(mt.place)}" placeholder="장소(선택)" style="flex:1;min-width:0;width:auto" ${canEdit()?'':'disabled'}></div>
       <div class="h" style="margin-top:6px"><span>수입① 회비</span><span class="sum">${fmt(sumDues())}</span></div>
       <div style="display:grid;grid-template-columns:1fr 70px 44px 76px;gap:5px;font-size:10px;color:var(--muted);font-weight:700;padding-bottom:5px;border-bottom:1px solid var(--line)"><span>이름</span><span style="text-align:center">회비</span><span style="text-align:center">참</span><span style="text-align:center">미수금</span></div>
       <div id="dl"></div>
