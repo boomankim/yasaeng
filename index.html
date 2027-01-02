@@ -315,7 +315,7 @@ function homeHTML(){
       <div class="in">${evt.canceled?'<b style="color:#E8A33D">⚠ 정모 취소·이월</b> · ':''}<b>${mLabel}</b> ${nm.src==='auto'?'(셋째주·예정)':'(공지 확정)'}<br><b>회장</b> ${esc(S.officers.pres)} · <b>총무</b> ${esc(S.officers.mgr)} · <b>운영위원</b> ${esc(S.officers.dir)} · <b>회원</b> ${S.members.filter(m=>m.active).length}명</div></div>
     ${canEdit()?`<div style="display:flex;justify-content:flex-end;margin:-2px 0 8px"><button id="cancelToggle" style="background:${evt.canceled?'rgba(226,75,74,.16)':'rgba(255,255,255,.1)'};border:1px solid ${evt.canceled?'#E24B4A':'rgba(255,255,255,.25)'};color:${evt.canceled?'#ff9b9a':'#cdd9e6'};font-family:inherit;font-weight:700;font-size:11px;border-radius:8px;padding:6px 11px;cursor:pointer">${evt.canceled?'정모 취소 해제':'정모 취소·이월'}</button></div>`:''}
     <div class="grid">${cats.map(x=>`<div class="tile" data-go="${x.k}"><div class="ic" style="background:${x.c}22;color:${x.c}">${x.ic}</div><div class="tt">${x.t}</div><div class="subs">${x.subs.map(s=>`<span>${s}</span>`).join('')}</div></div>`).join('')}</div>
-    <div class="hfoot"><b style="color:#F2C14E">야생회 v2.5</b> · 2027-01-01<br>실시간 공유(Firebase) · 주소를 아는 회원 누구나 함께</div></div>`;
+    <div class="hfoot"><b style="color:#F2C14E">야생회 v2.7</b> · 2027-01-01<br>실시간 공유(Firebase) · 주소를 아는 회원 누구나 함께</div></div>`;
 }
 function bindHome(){ stage.querySelectorAll('[data-go]').forEach(t=>t.onclick=()=>go(t.dataset.go)); const hl=stage.querySelector('#homeLock'); if(hl)hl.onclick=()=>{ if(mode==='view')uiPinChong(); else {mode='view';render();} }; const ct=stage.querySelector('#cancelToggle'); if(ct)ct.onclick=()=>{ if(!S.vote.ev)S.vote.ev={}; S.vote.ev.canceled=!S.vote.ev.canceled; save(); render(); }; }
 
@@ -341,8 +341,9 @@ function sStat(m){ const PAR=sPAR(),IDX=sIDX(); let thru=0,ntp=0,pts=0; const sc
     if(g==='P'){ntp+=3;} else { const net=g-s; ntp+=(net-PAR[h]); pts+=Math.max(0,(PAR[h]-net)+2);} } return {thru,ntp,pts}; }
 function segVal(m,sf,from){ const PAR=sPAR(),IDX=sIDX(),sc=sScore(m.id),hc=Math.round(m.hcp); let v=0; for(let h=from;h<18;h++){ const g=sc[h]; if(g==null)continue; if(g==='P'){ v+= sf?0:3; } else { const net=g-recvG(hc,IDX[h]); v+= sf?Math.max(0,(PAR[h]-net)+2):(net-PAR[h]); } } return v; }
 function countback(a,b,sf){ const segs=[9,12,15,17]; for(let k=0;k<segs.length;k++){ const va=segVal(a,sf,segs[k]), vb=segVal(b,sf,segs[k]); if(va!==vb) return sf?(vb-va):(va-vb); } return 0; }
-function myGroup(){ return (S.vote&&S.vote.me)?sMemberOf(S.vote.me):null; }
-function canScoreG(g){ return canEdit() || (S.vote && S.vote.me && S.round.scorer[g]===S.vote.me); }
+let myId=(function(){try{return localStorage.getItem('yasaeng_me')||null;}catch(e){return null;}})();
+function myGroup(){ return myId?sMemberOf(myId):null; }
+function canScoreG(g){ return canEdit() || (myId && S.round.scorer[g]===myId); }
 
 let scoreTab='entry', scoreHole=0, scoreGroup=1, scDetailId=null, scEntryView='entry', boardTab='rank';
 function modScore(){
@@ -414,7 +415,7 @@ function scEntry(){
   if(scEntryView==='result'){ scGroupResult(box,g); return; }
   const canScore=canScoreG(g); const PAR=sPAR(),IDX=sIDX();
   const gsel= ed?`<div style="display:flex;gap:6px;margin-bottom:8px">${[1,2,3,4].map(x=>`<button class="chip ${x===scoreGroup?'on':''}" data-eg="${x}">${x}조</button>`).join('')}</div>`:`<div class="note" style="margin-bottom:6px">내 조: <b style="color:var(--bar2)">${g}조</b>${canScore?' · 입력 가능':' · 보기 전용'}</div>`;
-  const tiles=`<div class="tiles"><div class="tile2"><div class="tl">홀</div><div class="tv">${scoreHole+1}</div></div><div class="tile2"><div class="tl">PAR</div><div class="tv">${PAR[scoreHole]}</div></div><div class="tile2 pin"><div class="tl">인덱스</div><div class="tv">${IDX[scoreHole]}</div></div></div>`;
+  const tiles=`<div class="tiles"><div class="tile2" style="border-color:var(--bar)"><div class="tl" style="font-size:11px">홀</div><div class="tv" style="font-size:28px;font-weight:900;color:var(--gold);line-height:1.05">${scoreHole+1}</div></div><div class="tile2" style="border-color:var(--bar)"><div class="tl" style="font-size:11px">PAR</div><div class="tv" style="line-height:1.05;margin-top:9px">${PAR[scoreHole]}</div></div><div class="tile2" style="border-color:var(--bar)"><div class="tl" style="font-size:11px">인덱스</div><div class="tv" style="line-height:1.05;margin-top:9px">${IDX[scoreHole]}</div></div></div>`;
   let nbest=null; if(scoreHole===R.nearHole){ (R.groups[g]||[]).forEach(id=>{const v=R.nearCm[id];if(v!=null&&v!==''&&(nbest==null||+v<+R.nearCm[nbest]))nbest=id;}); }
   let cards='';
   const sfM=R.mode==='stableford';
@@ -434,7 +435,7 @@ function scEntry(){
           <div class="mbox"><div class="ml">${lastLabel}</div><div class="mv ${lastCls}">${lastVal}</div></div>
         </div></div></div>`;
   });
-  const holebar=`<div class="holebar"><button data-hn="-1">◀</button><div class="mid">홀 ${scoreHole+1} <small>/ 18</small></div><button data-hn="1">▶</button></div>`;
+  const holebar=`<div class="holebar"><button data-hn="-1">◀</button><div class="mid" style="font-weight:800;font-size:16px">홀 <b style="color:var(--gold);font-size:19px">${scoreHole+1}</b> <small>/ 18</small></div><button data-hn="1">▶</button></div>`;
   const modeBadge=`<div style="display:flex;justify-content:flex-end;margin:-2px 0 6px"><span style="background:rgba(242,193,78,.15);border:1px solid var(--gold);color:var(--gold);font-size:10px;font-weight:800;border-radius:13px;padding:3px 9px">게임: ${sfM?'스테이블포드':'스트로크'}</span></div>`;
   box.innerHTML=`${gsel}${modeBadge}${tiles}${cards||'<div class="note">이 조에 배정된 인원이 없습니다.</div>'}${holebar}<div class="note" style="text-align:center">← 좌우로 밀어 홀 이동 →${canScore?'':' · 보기 전용(입력 불가)'}</div><button class="btnp" id="scResult" style="margin-top:10px">📋 우리 조 결과 보기</button>`;
   const srb=box.querySelector('#scResult'); if(srb)srb.onclick=()=>{ scEntryView='result'; scEntry(); };
@@ -743,7 +744,7 @@ function modVote(){
   const ev=S.vote.ev, pk=S.vote.pick; const mem=S.members.filter(m=>m.active); const ed=canEdit();
   const GS=()=>S.vote.guests||(S.vote.guests=[]);
   mem.forEach(m=>{ let p=pk[m.id]; if(!p||p.golf===undefined){ if(p&&p.main!==undefined){ pk[m.id]={golf:p.main===0||p.main===1,dinner:p.main===0||p.main===2,cart:(p.cart||[]).includes(0),resp:p.main!=null}; } else pk[m.id]={golf:false,dinner:false,cart:false,resp:false}; } });
-  const me=S.vote.me;
+  const me=myId;
   const cnt=k=>mem.filter(m=>pk[m.id][k]).length+GS().filter(g=>g[k]).length;
   const golfN=cnt('golf'),dinN=cnt('dinner'),cartN=cnt('cart'),guN=GS().length;
   const novote=mem.filter(m=>!pk[m.id].resp);
@@ -781,7 +782,7 @@ function modVote(){
       <div class="vchips">${novote.length?novote.map(m=>`<span class="vchip novote">${m.n}</span>`).join(''):'<span class="vsub">전원 응답 완료 ✓</span>'}</div>
       <button class="act" id="copyRemind" style="width:100%;margin-top:10px">독촉 문구 복사</button></div>`;
   const memberHTML=`
-    <div class="hint-gold">⭐ 최초 1회만 본인 이름 터치 해주세요.</div>
+    ${me?`<div class="hint-gold" style="display:flex;align-items:center;justify-content:space-between">나: <b style="color:#fff">${byId(me)?esc(byId(me).n):'?'}</b>님 <button class="act" id="unMe" style="font-size:11px">본인 변경</button></div>`:`<div class="hint-gold">⭐ 최초 1회만 본인 이름 터치 → 확인하면 이 휴대폰에 고정됩니다.</div>`}
     ${sumbar}
     <div class="vcolh"><span>회원</span><span>골프</span><span>저녁</span><span>카트</span></div>
     <div class="card" style="padding:4px 12px"><div id="vlist"></div></div>
@@ -795,9 +796,13 @@ function modVote(){
       `<button class="tg d ${p.dinner?'on':''} ${lk}" data-tid="${m.id}" data-tk="dinner">${p.dinner?'참석':'저녁'}</button>`+
       `<button class="tg c ${p.cart?'on':''} ${lk}" data-tid="${m.id}" data-tk="cart">${p.cart?'사용':'카트'}</button>`;
     vlist.appendChild(row); });
-    vlist.onclick=e=>{ const nameEl=e.target.closest('[data-me]'); if(nameEl){ S.vote.me=nameEl.dataset.me; if(!S.vote.pick[nameEl.dataset.me])S.vote.pick[nameEl.dataset.me]={golf:false,dinner:false,cart:false,resp:false}; S.vote.pick[nameEl.dataset.me].resp=true; save(); modVote(); return; }
-      const b=e.target.closest('[data-tid]'); if(!b||b.dataset.tid!==S.vote.me)return; const p=S.vote.pick[b.dataset.tid]; if(!p)return; p[b.dataset.tk]=!p[b.dataset.tk]; p.resp=true; save(); modVote(); };
+    vlist.onclick=e=>{ const nameEl=e.target.closest('[data-me]'); if(nameEl){ const tid=nameEl.dataset.me;
+        if(myId===tid)return;
+        if(myId&&myId!==tid){ const nm=byId(myId)?byId(myId).n:'설정된 회원'; uiConfirm('이 휴대폰은 <b>'+esc(nm)+'</b>님으로 설정되어 있습니다.<br>다른 분이면 위의 [본인 변경]으로 해제 후 선택하세요.',()=>{}); return; }
+        const cand=byId(tid)?byId(tid).n:''; uiConfirm('<b>'+esc(cand)+'</b>님 맞으세요?<br>이 휴대폰을 '+esc(cand)+'님으로 설정(고정)합니다.',()=>{ myId=tid; try{localStorage.setItem('yasaeng_me',myId);}catch(_){} if(!S.vote.pick[myId])S.vote.pick[myId]={golf:false,dinner:false,cart:false,resp:false}; S.vote.pick[myId].resp=true; save(); modVote(); }); return; }
+      const b=e.target.closest('[data-tid]'); if(!b||b.dataset.tid!==myId)return; const p=S.vote.pick[b.dataset.tid]; if(!p)return; p[b.dataset.tk]=!p[b.dataset.tk]; p.resp=true; save(); modVote(); };
   }
+  const unMe=stage.querySelector('#unMe'); if(unMe)unMe.onclick=()=>uiConfirm('본인 설정을 해제할까요?<br>다음에 이름을 다시 선택해야 합니다.',()=>{ myId=null; try{localStorage.removeItem('yasaeng_me');}catch(_){} modVote(); });
   if(ed){ ['title','place','date','time','deadline','link'].forEach(k=>{const el=stage.querySelector('#ev_'+k);if(el){const ev2=(k==='date'||k==='deadline'||k==='time')?'change':'input';el.addEventListener(ev2,e=>{S.vote.ev[k]=e.target.value;save();const ta=stage.querySelector('#noticeTa');if(ta)ta.value=notice();});}}); }
   const cn=stage.querySelector('#copyNotice'); if(cn)cn.onclick=e=>cpy(notice(),e.target,'공지 복사');
   const cr=stage.querySelector('#copyRemind'); if(cr)cr.onclick=e=>cpy(remind(),e.target,'독촉 문구 복사');
